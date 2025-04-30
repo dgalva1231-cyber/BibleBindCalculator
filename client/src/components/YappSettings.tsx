@@ -1,0 +1,76 @@
+import { useCalculator } from "@/hooks/useCalculator";
+import { formatValue } from "@/lib/utils/calculator";
+
+export default function YappSettings() {
+  const { state, updateSetting } = useCalculator();
+  
+  const handlePresetClick = (value: number) => {
+    updateSetting('yappPercentage', value);
+  };
+  
+  return (
+    <div className="mb-6 border-t border-leather-light pt-6">
+      <h3 className="text-lg font-serif font-semibold text-leather-dark mb-3">Yapp</h3>
+      <p className="text-sm text-gray-600 mb-4">Overhang beyond the text block</p>
+      
+      <div className="mb-4">
+        <div className="flex justify-between items-center mb-2">
+          <label htmlFor="yappPercentage" className="text-sm font-medium text-leather-dark">
+            Yapp Percentage (of spine)
+          </label>
+          <span className="text-leather-primary font-medium">
+            {state.settings.yappPercentage}%
+          </span>
+        </div>
+        
+        <input 
+          type="range" 
+          id="yappPercentage" 
+          name="yappPercentage" 
+          min="0" 
+          max="100" 
+          step="1" 
+          value={state.settings.yappPercentage} 
+          onChange={(e) => updateSetting('yappPercentage', parseInt(e.target.value))}
+          className="w-full mb-2"
+        />
+        
+        <div className="flex gap-2 mt-3">
+          <button 
+            className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
+              state.settings.yappPercentage === 25 ? 'bg-leather-secondary' : 'bg-leather-light'
+            }`}
+            onClick={() => handlePresetClick(25)}
+          >
+            ¼
+          </button>
+          <button 
+            className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
+              state.settings.yappPercentage === 37.5 ? 'bg-leather-secondary' : 'bg-leather-light'
+            }`}
+            onClick={() => handlePresetClick(37.5)}
+          >
+            ⅜
+          </button>
+          <button 
+            className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
+              state.settings.yappPercentage === 50 ? 'bg-leather-secondary' : 'bg-leather-light'
+            }`}
+            onClick={() => handlePresetClick(50)}
+          >
+            ½
+          </button>
+        </div>
+      </div>
+      
+      <div className="bg-leather-light bg-opacity-20 rounded-md p-3 mt-2">
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-leather-dark">Calculated Yapp:</span>
+          <span className="font-medium text-leather-primary">
+            {formatValue(state.calculated.yapp, state.units)}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

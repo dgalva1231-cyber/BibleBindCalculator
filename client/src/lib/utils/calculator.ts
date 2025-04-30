@@ -1,0 +1,105 @@
+// Constants
+export const INCH_TO_MM = 25.4;
+export const MM_TO_INCH = 1 / INCH_TO_MM;
+export const HINGE_ALLOWANCE = 0.125; // 1/8" per side
+export const FUDGE_FACTOR = 0.125; // 1/8" per side (1/4" total)
+
+// Format display values
+export function formatValue(value: number, units: string, useForCalculation = false): string {
+  if (units === 'inches') {
+    // For calculation or display
+    if (useForCalculation) {
+      return value.toString();
+    }
+    
+    // Convert to fraction display for inches
+    const wholePart = Math.floor(value);
+    const decimalPart = value - wholePart;
+    
+    // Round to nearest 1/16 inch
+    const sixteenths = Math.round(decimalPart * 16);
+    
+    if (sixteenths === 0) {
+      return `${wholePart} in`;
+    } else if (sixteenths === 16) {
+      return `${wholePart + 1} in`;
+    } else {
+      // Simplify the fraction if possible
+      const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
+      const divisor = gcd(sixteenths, 16);
+      const numerator = sixteenths / divisor;
+      const denominator = 16 / divisor;
+      
+      if (wholePart === 0) {
+        return `${numerator}/${denominator} in`;
+      } else {
+        return `${wholePart} ${numerator}/${denominator} in`;
+      }
+    }
+  } else {
+    // For millimeters, round to nearest whole mm
+    const mmValue = value * INCH_TO_MM;
+    return useForCalculation ? mmValue.toString() : `${Math.round(mmValue)} mm`;
+  }
+}
+
+// Calculate all values
+export function calculateValues(state: any) {
+  // Get the basic measurements
+  const { bibleWidth, textBlockHeight, spineThickness } = state.measurements;
+  const { yappPercentage, foldoverPercentage, hingeAllowance, fudgeFactor, numberOfRibs } = state.settings;
+  
+  // Calculate yapp (based on spine thickness and percentage)
+  const yapp = (spineThickness * (yappPercentage / 100));
+  
+  // Calculate foldover (based on yapp and percentage)
+  const foldover = yapp * (foldoverPercentage / 100);
+  
+  // Calculate hinge allowance if checked
+  const hingeAllowanceValue = hingeAllowance ? (HINGE_ALLOWANCE * 2) : 0;
+  
+  // Calculate fudge factor if checked
+  const fudgeFactorValue = fudgeFactor ? (FUDGE_FACTOR * 2) : 0;
+  
+  // Calculate cover dimensions
+  const coverWidth = bibleWidth + (2 * (yapp + foldover)) + hingeAllowanceValue + fudgeFactorValue;
+  const coverHeight = textBlockHeight + (2 * (yapp + foldover)) + fudgeFactorValue;
+  
+  // Calculate liner dimensions
+  const linerWidth = coverWidth - (2 * foldover);
+  const linerHeight = coverHeight - (2 * foldover);
+  
+  // Calculate hub spacing if ribs > 0
+  let hubStart = 0;
+  let hubInterval = 0;
+  
+  if (numberOfRibs > 0) {
+    // For hub spacing, we use the spine height which is the same as text block height
+    const spineHeight = textBlockHeight;
+    
+    // We divide the spine height into numberOfRibs + 1 sections
+    hubInterval = spineHeight / (parseInt(numberOfRibs.toString()) + 1);
+    
+    // The start position is the same as the interval
+    hubStart = hubInterval;
+  }
+  
+  return {
+    yapp,
+    foldover,
+    cover: { width: coverWidth, height: coverHeight },
+    liner: { width: linerWidth, height: linerHeight },
+    hubSpacing: { start: hubStart, interval: hubInterval }
+  };
+}
+
+// Convert values between units
+export function convertValue(value: number, fromUnit: string, toUnit: string): number {
+  if (fromUnit === toUnit) return value;
+  
+  if (fromUnit === 'inches' && toUnit === 'millimeters') {
+    return value * INCH_TO_MM;
+  } else {
+    return value * MM_TO_INCH;
+  }
+}

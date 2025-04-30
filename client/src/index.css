@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 20 14.3% 4.1%;
+  --muted: 60 4.8% 95.9%;
+  --muted-foreground: 25 5.3% 44.7%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 14.3% 4.1%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 14.3% 4.1%;
+  --border: 20 5.9% 90%;
+  --input: 20 5.9% 90%;
+  --primary: 207 90% 54%;
+  --primary-foreground: 211 100% 99%;
+  --secondary: 60 4.8% 95.9%;
+  --secondary-foreground: 24 9.8% 10%;
+  --accent: 60 4.8% 95.9%;
+  --accent-foreground: 24 9.8% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --ring: 20 14.3% 4.1%;
+  --radius: 0.5rem;
+
+  /* Leather theme colors */
+  --leather-dark: 25 66% 16%;
+  --leather-primary: 25 75% 31%;
+  --leather-secondary: 34 47% 68%;
+  --leather-light: 39 43% 85%;
+  --leather-accent: 41 57% 49%;
+  --leather-cream: 43 75% 98%;
+}
+
+.dark {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --popover: 240 10% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  --card: 240 10% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  --primary: 207 90% 54%;
+  --primary-foreground: 211 100% 99%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --accent: 240 3.7% 15.9%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --ring: 240 4.9% 83.9%;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+  
+  /* Custom slider styling */
+  input[type="range"] {
+    @apply h-2 rounded-full bg-leather-light outline-none appearance-none;
+  }
+  
+  input[type="range"]::-webkit-slider-thumb {
+    @apply w-[22px] h-[22px] rounded-full bg-leather-primary cursor-pointer border-2 border-white appearance-none;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    @apply w-[22px] h-[22px] rounded-full bg-leather-primary cursor-pointer border-2 border-white;
+  }
+  
+  /* Fix Firefox number input */
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+  
+  /* Fix Chrome number input */
+  input[type="number"]::-webkit-inner-spin-button, 
+  input[type="number"]::-webkit-outer-spin-button { 
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@layer utilities {
+  .bg-leather-cream {
+    background-color: hsl(var(--leather-cream));
+  }
+  
+  .bg-leather-light {
+    background-color: hsl(var(--leather-light));
+  }
+  
+  .bg-leather-secondary {
+    background-color: hsl(var(--leather-secondary));
+  }
+  
+  .bg-leather-primary {
+    background-color: hsl(var(--leather-primary));
+  }
+  
+  .bg-leather-dark {
+    background-color: hsl(var(--leather-dark));
+  }
+  
+  .bg-leather-accent {
+    background-color: hsl(var(--leather-accent));
+  }
+  
+  .text-leather-dark {
+    color: hsl(var(--leather-dark));
+  }
+  
+  .text-leather-primary {
+    color: hsl(var(--leather-primary));
+  }
+  
+  .text-leather-secondary {
+    color: hsl(var(--leather-secondary));
+  }
+  
+  .border-leather-light {
+    border-color: hsl(var(--leather-light));
+  }
+  
+  .focus\:border-leather-primary:focus {
+    border-color: hsl(var(--leather-primary));
+  }
+  
+  .focus\:ring-leather-primary:focus {
+    --tw-ring-color: hsl(var(--leather-primary));
+  }
+  
+  .font-serif {
+    font-family: 'Merriweather', serif;
+  }
+}

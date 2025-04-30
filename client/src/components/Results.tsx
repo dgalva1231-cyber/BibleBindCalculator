@@ -1,0 +1,54 @@
+import { useCalculator } from "@/hooks/useCalculator";
+import { formatValue } from "@/lib/utils/calculator";
+
+export default function Results() {
+  const { state } = useCalculator();
+  
+  return (
+    <div className="bg-leather-primary text-white p-4 rounded-lg mt-8">
+      <h3 className="text-xl font-serif mb-4">Calculated Dimensions</h3>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Cover Dimensions */}
+        <div className="bg-white text-leather-dark rounded-md p-4">
+          <h4 className="text-lg font-serif font-semibold text-leather-primary mb-3">Cover Dimensions</h4>
+          
+          <div className="space-y-3">
+            <div className="flex justify-between">
+              <span className="text-sm">Width:</span>
+              <span className="font-medium">
+                {formatValue(state.calculated.cover.width, state.units)}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm">Height:</span>
+              <span className="font-medium">
+                {formatValue(state.calculated.cover.height, state.units)}
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        {/* Liner Dimensions */}
+        <div className="bg-white text-leather-dark rounded-md p-4">
+          <h4 className="text-lg font-serif font-semibold text-leather-primary mb-3">Liner Dimensions</h4>
+          
+          <div className="space-y-3">
+            <div className="flex justify-between">
+              <span className="text-sm">Width:</span>
+              <span className="font-medium">
+                {formatValue(state.calculated.liner.width, state.units)}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm">Height:</span>
+              <span className="font-medium">
+                {formatValue(state.calculated.liner.height, state.units)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
