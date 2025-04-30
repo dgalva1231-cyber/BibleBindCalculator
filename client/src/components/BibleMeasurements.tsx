@@ -1,5 +1,5 @@
 import { useCalculator } from "@/hooks/useCalculator";
-import FractionalInput from "./FractionalInput";
+import FractionSelector from "./FractionSelector";
 
 export default function BibleMeasurements() {
   const { state, updateMeasurement } = useCalculator();
@@ -10,7 +10,7 @@ export default function BibleMeasurements() {
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Bible Width */}
-        <FractionalInput
+        <FractionSelector
           id="bibleWidth"
           label="Total Bible Width (laid flat)"
           value={state.measurements.bibleWidth}
@@ -19,7 +19,7 @@ export default function BibleMeasurements() {
         />
         
         {/* Text Block Height */}
-        <FractionalInput
+        <FractionSelector
           id="textBlockHeight"
           label="Text Block Height"
           value={state.measurements.textBlockHeight}
@@ -28,7 +28,7 @@ export default function BibleMeasurements() {
         />
         
         {/* Spine Thickness */}
-        <FractionalInput
+        <FractionSelector
           id="spineThickness"
           label="Spine Thickness"
           value={state.measurements.spineThickness}
