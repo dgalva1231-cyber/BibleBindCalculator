@@ -4,6 +4,52 @@ export const MM_TO_INCH = 1 / INCH_TO_MM;
 export const HINGE_ALLOWANCE = 0.125; // 1/8" per side
 export const FUDGE_FACTOR = 0.125; // 1/8" per side (1/4" total)
 
+// Parse fractional inch input
+export function parseFractionalInch(input: string): number {
+  // Handle empty input
+  if (!input.trim()) return 0;
+  
+  // Try to parse as a simple decimal number first
+  const simpleNumber = parseFloat(input);
+  if (!isNaN(simpleNumber) && input.indexOf('/') === -1) {
+    return simpleNumber;
+  }
+
+  try {
+    // Match different parts: whole number, numerator, and denominator
+    const mixedFractionRegex = /^(\d+)?\s*(\d+)\s*\/\s*(\d+)$/;
+    const simpleFractionRegex = /^(\d+)\s*\/\s*(\d+)$/;
+
+    if (mixedFractionRegex.test(input)) {
+      // Mixed fraction: "whole numerator/denominator"
+      const match = input.match(mixedFractionRegex);
+      if (match) {
+        const whole = parseInt(match[1] || '0');
+        const numerator = parseInt(match[2]);
+        const denominator = parseInt(match[3]);
+        
+        if (denominator === 0) return 0; // Avoid division by zero
+        return whole + (numerator / denominator);
+      }
+    } else if (simpleFractionRegex.test(input)) {
+      // Simple fraction: "numerator/denominator"
+      const match = input.match(simpleFractionRegex);
+      if (match) {
+        const numerator = parseInt(match[1]);
+        const denominator = parseInt(match[2]);
+        
+        if (denominator === 0) return 0; // Avoid division by zero
+        return numerator / denominator;
+      }
+    }
+    
+    // If no pattern matches, try to parse it as a float
+    return parseFloat(input) || 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
 // Format display values
 export function formatValue(value: number, units: string, useForCalculation = false): string {
   if (units === 'inches') {
