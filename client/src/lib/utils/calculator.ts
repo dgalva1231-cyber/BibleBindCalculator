@@ -49,19 +49,19 @@ export function parseFractionalInch(input: string): number {
   }
 }
 
-// Format display values
+// Format display values - only rounds at final display, preserves full precision for calculations
 export function formatValue(value: number, units: string, useForCalculation = false): string {
+  // For calculation, always return the full precision value
+  if (useForCalculation) {
+    return value.toString();
+  }
+  
   if (units === 'inches') {
-    // For calculation or display
-    if (useForCalculation) {
-      return value.toString();
-    }
-    
-    // Convert to fraction display for inches
+    // Convert to fraction display for inches - round to nearest 1/32 inch
     const wholePart = Math.floor(value);
     const decimalPart = value - wholePart;
     
-    // Round to nearest 1/32 inch
+    // Round to nearest 1/32 inch at display time only
     const thirtySeconds = Math.round(decimalPart * 32);
     
     if (thirtySeconds === 0) {
@@ -82,9 +82,9 @@ export function formatValue(value: number, units: string, useForCalculation = fa
       }
     }
   } else {
-    // For millimeters, we display with one decimal place precision
-    // Just make sure to not double-convert
-    return useForCalculation ? value.toString() : `${value.toFixed(1)} mm`;
+    // For millimeters, display with one decimal place precision
+    // Round only at the final display step
+    return `${value.toFixed(1)} mm`;
   }
 }
 

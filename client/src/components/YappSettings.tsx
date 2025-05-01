@@ -16,9 +16,9 @@ export default function YappSettings() {
   
   // Handle preset buttons for fixed yapp amounts
   const handleFixedPresetClick = (inchValue: number) => {
-    // Calculate the precise value in current units
+    // Calculate the precise value in current units with full floating-point precision
     const value = state.units === 'millimeters' 
-      ? Number((inchValue * INCH_TO_MM).toFixed(1)) 
+      ? inchValue * INCH_TO_MM 
       : inchValue;
     
     // First disable percentage mode, then set the exact value
@@ -29,8 +29,6 @@ export default function YappSettings() {
     if (inchValue === 0.25) updateSetting('yappPercentage', 25);
     else if (inchValue === 0.375) updateSetting('yappPercentage', 37.5);
     else if (inchValue === 0.5) updateSetting('yappPercentage', 50);
-    
-    console.log(`Set fixed yapp to ${value} ${state.units}`);
   };
   
   // Handle percentage slider changes
