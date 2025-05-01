@@ -17,13 +17,21 @@ export default function Results() {
             <div className="flex justify-between">
               <span className="text-sm">Width:</span>
               <span className="font-medium">
-                {formatValue(state.calculated.cover.width, state.units)}
+                {(() => {
+                  const value = formatValue(state.calculated.cover.width, state.units);
+                  console.log(`Raw cover width: ${state.calculated.cover.width}, Rounded to 1/16": ${value}`);
+                  return value;
+                })()}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-sm">Height:</span>
               <span className="font-medium">
-                {formatValue(state.calculated.cover.height, state.units)}
+                {(() => {
+                  const value = formatValue(state.calculated.cover.height, state.units);
+                  console.log(`Raw cover height: ${state.calculated.cover.height}, Rounded to 1/16": ${value}`);
+                  return value;
+                })()}
               </span>
             </div>
           </div>
@@ -37,13 +45,21 @@ export default function Results() {
             <div className="flex justify-between">
               <span className="text-sm">Width:</span>
               <span className="font-medium">
-                {formatValue(state.calculated.liner.width, state.units)}
+                {(() => {
+                  const value = formatValue(state.calculated.liner.width, state.units);
+                  console.log(`Raw liner width: ${state.calculated.liner.width}, Rounded to 1/16": ${value}`);
+                  return value;
+                })()}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-sm">Height:</span>
               <span className="font-medium">
-                {formatValue(state.calculated.liner.height, state.units)}
+                {(() => {
+                  const value = formatValue(state.calculated.liner.height, state.units);
+                  console.log(`Raw liner height: ${state.calculated.liner.height}, Rounded to 1/16": ${value}`);
+                  return value;
+                })()}
               </span>
             </div>
           </div>

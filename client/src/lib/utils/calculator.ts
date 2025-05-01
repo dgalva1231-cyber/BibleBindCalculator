@@ -136,8 +136,11 @@ export function calculateValues(state: any) {
   
   // 3. Calculate cover dimensions (formula 3)
   // Start with basic dimensions
-  let coverWidth = bibleWidth + (2 * (yapp + foldover));
-  let coverHeight = textBlockHeight + (2 * (yapp + foldover));
+  // Calculate with highest precision before any rounding
+  const totalOverhang = 2 * (yapp + foldover);
+  console.log(`Cover calculation - width: ${bibleWidth} + (2 × (${yapp} + ${foldover})) = ${bibleWidth} + ${totalOverhang} = ${bibleWidth + totalOverhang}`);
+  let coverWidth = bibleWidth + totalOverhang;
+  let coverHeight = textBlockHeight + totalOverhang;
   
   // Apply hinge allowance if enabled (adds 1/4" total - 1/8" to each side)
   if (hingeAllowance) {
