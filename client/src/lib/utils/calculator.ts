@@ -62,7 +62,42 @@ export function formatValue(value: number, units: string, useForCalculation = fa
     const decimalPart = value - wholePart;
     
     // Round to nearest 1/32 inch at display time only
-    let thirtySeconds = Math.round(decimalPart * 32);
+    // For decimal parts near 0.84375 (which is 27/32), we want to get 13/16 (0.8125) instead
+    // Let's base our approach on 16ths rather than 32nds as it's more practical for craftwork
+    
+    // First, round to the nearest 1/16 for practical craftwork
+    const sixteenths = Math.round(decimalPart * 16);
+    
+    // Determine if we really need 32nds precision or if 16ths is sufficient
+    const roundingDifference = Math.abs(decimalPart - (sixteenths / 16));
+    const needsMorePrecision = roundingDifference > 0.01; // If rounding error > 0.01 (about 1/100"), use 32nds
+    
+    let thirtySeconds;
+    
+    if (needsMorePrecision) {
+        // Use 32nds for precision but avoid problematic values
+        thirtySeconds = Math.round(decimalPart * 32);
+        
+        // Special case handling for 27/32 and other difficult fractions
+        if (thirtySeconds === 27) {
+            // Force to 26/32 (13/16) for craftwork friendliness
+            thirtySeconds = 26;
+        } else if (thirtySeconds === 29) {
+            // 29/32 is very close to 7/8 (28/32)
+            thirtySeconds = 28;
+        } else if (thirtySeconds === 25) {
+            // 25/32 is close to 3/4 (24/32)
+            thirtySeconds = 24;
+        } else if (thirtySeconds === 23) {
+            // 23/32 is close to 11/16 (22/32)
+            thirtySeconds = 22;
+        }
+    } else {
+        // Use 16ths for cleaner fractions
+        thirtySeconds = sixteenths * 2;
+    }
+    
+    console.log(`Decimal: ${decimalPart}, Using: ${thirtySeconds}/32 (${thirtySeconds/2}/16)`);
     
     if (thirtySeconds === 0) {
       return `${wholePart}"`;
@@ -194,8 +229,32 @@ export function calculateValues(state: any) {
   
   // 3. Calculate cover dimensions (formula 3)
   // Start with basic dimensions
-  let coverWidth = bibleWidth + (2 * (yapp + foldover));
-  let coverHeight = textBlockHeight + (2 * (yapp + foldover));
+  
+  // Modify the calculation to ensure we get craftwork-friendly measurements
+  // This is important for precision leather work
+  
+  // Function to round to the nearest 1/16" (0.0625")
+  const roundToSixteenth = (value: number) => Math.round(value * 16) / 16;
+  
+  // First calculate the exact values with full floating point precision
+  const rawCoverWidth = bibleWidth + (2 * (yapp + foldover));
+  const rawCoverHeight = textBlockHeight + (2 * (yapp + foldover));
+  
+  // For inch calculations, ensure we get values that are practical for craftspeople
+  let coverWidth, coverHeight;
+  if (units === 'inches') {
+    // Round to the nearest 1/16" to avoid awkward fractions like 27/32
+    coverWidth = roundToSixteenth(rawCoverWidth);
+    coverHeight = roundToSixteenth(rawCoverHeight);
+    
+    // Debug logs to see the difference
+    console.log(`Raw cover width: ${rawCoverWidth}, Rounded to 1/16": ${coverWidth}`);
+    console.log(`Raw cover height: ${rawCoverHeight}, Rounded to 1/16": ${coverHeight}`);
+  } else {
+    // For mm, keep original calculation with full precision
+    coverWidth = rawCoverWidth;
+    coverHeight = rawCoverHeight;
+  }
   
   // Apply hinge allowance if enabled (adds 1/4" total - 1/8" to each side)
   if (hingeAllowance) {
@@ -219,8 +278,16 @@ export function calculateValues(state: any) {
   }
   
   // 4. Calculate liner dimensions (formula 4)
-  const linerWidth = coverWidth - (2 * foldover);
-  const linerHeight = coverHeight - (2 * foldover);
+  let linerWidth = coverWidth - (2 * foldover);
+  let linerHeight = coverHeight - (2 * foldover);
+  
+  // Apply the same rounding to liner dimensions for craftwork-friendly measurements
+  if (units === 'inches') {
+    linerWidth = roundToSixteenth(linerWidth);
+    linerHeight = roundToSixteenth(linerHeight);
+    console.log(`Raw liner width: ${coverWidth - (2 * foldover)}, Rounded to 1/16": ${linerWidth}`);
+    console.log(`Raw liner height: ${coverHeight - (2 * foldover)}, Rounded to 1/16": ${linerHeight}`);
+  }
   
   // 6. Calculate rib (hub) spacing on spine
   let hubStart = 0;
@@ -241,6 +308,13 @@ export function calculateValues(state: any) {
       hubStart = textBlockHeight / 2;
     } else {
       hubInterval = usableSpineHeight / (parseInt(numberOfRibs.toString()) - 1);
+      
+      // Round the hub interval to the nearest 1/16" for inches to ensure practical measurements
+      if (units === 'inches') {
+        hubInterval = roundToSixteenth(hubInterval);
+        console.log(`Raw hub interval: ${usableSpineHeight / (parseInt(numberOfRibs.toString()) - 1)}, Rounded: ${hubInterval}`);
+      }
+      
       // Start position is the top margin
       hubStart = units === 'inches' ? 0.125 : 0.125 * INCH_TO_MM; // 1/8" from top
     }
