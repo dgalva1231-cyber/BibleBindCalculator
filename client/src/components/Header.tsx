@@ -9,25 +9,29 @@ export default function Header() {
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-leather-dark">
           <span className="text-leather-primary">LeatherBind</span> Pro
         </h1>
-        <p className="text-leather-dark mt-2">Bible Rebinding Calculator</p>
+        <p className="text-leather-dark mt-2 mb-6">Bible Rebinding Calculator</p>
       </div>
       
-      <nav className="mt-6 flex justify-center space-x-4 border-b border-leather-light pb-2">
-        <Link href="/">
-          <span className={`px-4 py-2 font-medium rounded-md cursor-pointer ${location === '/' 
-            ? 'bg-leather-primary text-white' 
-            : 'text-leather-dark hover:bg-leather-light hover:bg-opacity-50'}`}>
-            Calculator
-          </span>
-        </Link>
-        <Link href="/checklist">
-          <span className={`px-4 py-2 font-medium rounded-md cursor-pointer ${location === '/checklist' 
-            ? 'bg-leather-primary text-white' 
-            : 'text-leather-dark hover:bg-leather-light hover:bg-opacity-50'}`}>
-            Rebinding Checklist
-          </span>
-        </Link>
-      </nav>
+      <div className="flex justify-center mb-4">
+        <div className="border-b border-leather-light w-full max-w-3xl">
+          <nav className="flex justify-center">
+            <Link href="/">
+              <span className={`px-8 py-2 font-medium cursor-pointer rounded-t-md ${location === '/' 
+                ? 'bg-leather-primary text-white' 
+                : 'bg-leather-light/60 text-leather-dark hover:bg-leather-light'}`}>
+                Calculator
+              </span>
+            </Link>
+            <Link href="/checklist">
+              <span className={`px-8 py-2 font-medium cursor-pointer rounded-t-md ${location === '/checklist' 
+                ? 'bg-leather-primary text-white' 
+                : 'bg-leather-light/60 text-leather-dark hover:bg-leather-light'}`}>
+                Rebinding Checklist
+              </span>
+            </Link>
+          </nav>
+        </div>
+      </div>
     </header>
   );
 }

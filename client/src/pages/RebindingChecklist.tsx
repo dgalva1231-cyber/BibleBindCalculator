@@ -134,27 +134,26 @@ export default function RebindingChecklist() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="print:hidden flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-serif font-semibold text-leather-dark">Bible Rebinding Checklist</h1>
-        <div className="space-x-2">
-          <Button 
-            variant="outline" 
-            onClick={printChecklist}
-            className="flex items-center space-x-1"
-          >
-            <Printer size={16} />
-            <span>Print</span>
-          </Button>
-          <Button 
-            variant="outline" 
-            onClick={resetChecklist}
-            className="text-red-500 hover:text-red-700"
-          >
-            Reset All
-          </Button>
-        </div>
+    <div className="max-w-3xl mx-auto px-4">
+      <div className="print:hidden flex justify-end items-center mb-6 gap-2">
+        <Button 
+          variant="outline" 
+          onClick={printChecklist}
+          className="flex items-center gap-1 border-leather-light text-leather-dark hover:bg-leather-light/50"
+        >
+          <Printer size={16} />
+          <span>Print</span>
+        </Button>
+        <Button 
+          variant="outline" 
+          onClick={resetChecklist}
+          className="text-red-500 hover:text-red-700 border-leather-light"
+        >
+          Reset All
+        </Button>
       </div>
+      
+      <h1 className="text-2xl font-serif font-semibold text-leather-dark mb-4 print:text-center">Bible Rebinding Checklist</h1>
       
       <div className="print:text-black">
         <p className="mb-6 text-leather-dark print:text-black">
@@ -168,7 +167,7 @@ export default function RebindingChecklist() {
               <h2 className="text-xl font-serif font-medium text-leather-primary mb-4 print:text-black">
                 {section.title}
               </h2>
-              <ul className="space-y-2">
+              <ul className="space-y-3">
                 {section.items.map((item) => (
                   <li key={item.id} className="flex items-start">
                     <input
@@ -176,11 +175,11 @@ export default function RebindingChecklist() {
                       id={item.id}
                       checked={item.checked}
                       onChange={() => handleCheck(section.id, item.id)}
-                      className="mt-1 h-4 w-4 rounded border-leather-light text-leather-primary focus:ring-leather-primary print:border-gray-400"
+                      className="mt-0.5 h-4 w-4 rounded border-leather-light text-leather-primary focus:ring-leather-primary print:border-gray-400"
                     />
                     <label 
                       htmlFor={item.id} 
-                      className={`ml-2 ${item.checked ? 'line-through text-gray-500' : 'text-leather-dark'} print:text-black print:no-underline`}
+                      className={`ml-3 ${item.checked ? 'line-through text-gray-500' : 'text-leather-dark'} print:text-black print:no-underline`}
                     >
                       {item.text}
                     </label>
