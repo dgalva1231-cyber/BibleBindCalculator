@@ -95,60 +95,69 @@ export function calculateValues(state: any) {
   const { yappPercentage, foldoverPercentage, hingeAllowance, hingeAllowanceValue, fudgeFactor, numberOfRibs } = state.settings;
   const { units } = state;
   
-  // Calculate yapp (based on spine thickness and percentage)
+  // 1. Calculate yapp (based on spine thickness and percentage)
   // Ensure yapp is not larger than spine thickness
   const maxYappFromWidth = (bibleWidth / 2) / spineThickness * 100;
   const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
   
-  // Calculate yapp using percentage - this calculation is unit-independent
-  // since it's a ratio of the spine thickness
+  // Calculate yapp using percentage (formula 1)
   const yapp = (spineThickness * (yappPercentageCapped / 100));
   
-  // Calculate foldover (based on yapp and percentage)
+  // 2. Calculate foldover (based on yapp and percentage - formula 2)
   const foldover = yapp * (foldoverPercentage / 100);
   
-  // Use specified hinge allowance value if enabled - convert to current units if necessary
-  let hingeAllowanceTotal = 0;
+  // 3. Calculate cover dimensions (formula 3)
+  // Start with basic dimensions
+  let coverWidth = bibleWidth + (2 * (yapp + foldover));
+  let coverHeight = textBlockHeight + (2 * (yapp + foldover));
+  
+  // Apply hinge allowance if enabled (adds 1/4" total - 1/8" to each side)
   if (hingeAllowance) {
-    hingeAllowanceTotal = units === 'inches' ? 
-      hingeAllowanceValue : 
-      hingeAllowanceValue * INCH_TO_MM;
+    // Use the hingeAllowanceValue (which is the total amount)
+    if (units === 'inches') {
+      coverWidth += hingeAllowanceValue;
+    } else {
+      coverWidth += hingeAllowanceValue * INCH_TO_MM;
+    }
   }
   
-  // Calculate fudge factor if checked (1/8" on each side for 1/4" total)
-  const fudgeFactorValue = fudgeFactor ? 
-    (units === 'inches' ? FUDGE_FACTOR * 2 : FUDGE_FACTOR * 2 * INCH_TO_MM) : 0;
+  // Apply fudge factor if enabled (adds 1/4" total - 1/8" to each side)
+  if (fudgeFactor) {
+    if (units === 'inches') {
+      coverWidth += 0.25; // 1/4 inch total
+      coverHeight += 0.25; // 1/4 inch total
+    } else {
+      coverWidth += 0.25 * INCH_TO_MM; // Convert to mm
+      coverHeight += 0.25 * INCH_TO_MM; // Convert to mm
+    }
+  }
   
-  // Calculate cover dimensions
-  // Need to adjust dimensions based on binding standards
-  // Cover width and height are 5/16" (0.3125) under
-  const coverWidthAdjustment = units === 'inches' ? 0.3125 : 0.3125 * INCH_TO_MM; // Add 5/16"
-  const coverHeightAdjustment = units === 'inches' ? 0.3125 : 0.3125 * INCH_TO_MM; // Add 5/16"
+  // 4. Calculate liner dimensions (formula 4)
+  const linerWidth = coverWidth - (2 * foldover);
+  const linerHeight = coverHeight - (2 * foldover);
   
-  const coverWidth = bibleWidth + (2 * (yapp + foldover)) + hingeAllowanceTotal + fudgeFactorValue + coverWidthAdjustment;
-  const coverHeight = textBlockHeight + (2 * (yapp + foldover)) + fudgeFactorValue + coverHeightAdjustment;
-  
-  // Calculate liner dimensions
-  // Liner width is 1/16" (0.0625) short and height is 1/32" (0.03125) short
-  const linerWidthAdjustment = units === 'inches' ? 0.0625 : 0.0625 * INCH_TO_MM; // Add 1/16"
-  const linerHeightAdjustment = units === 'inches' ? 0.03125 : 0.03125 * INCH_TO_MM; // Add 1/32"
-  
-  const linerWidth = coverWidth - (2 * foldover) + linerWidthAdjustment;
-  const linerHeight = coverHeight - (2 * foldover) + linerHeightAdjustment;
-  
-  // Calculate hub spacing if ribs > 0
+  // 6. Calculate rib (hub) spacing on spine
   let hubStart = 0;
   let hubInterval = 0;
   
   if (numberOfRibs > 0) {
-    // For hub spacing, we use the spine height which is the same as text block height
-    const spineHeight = textBlockHeight;
+    // Define top and bottom margins (1/4" each or 0.25" total)
+    const topBottomMargin = units === 'inches' ? 0.25 : 0.25 * INCH_TO_MM;
     
-    // We divide the spine height into numberOfRibs + 1 sections
-    hubInterval = spineHeight / (parseInt(numberOfRibs.toString()) + 1);
+    // Calculate usable spine height (formula 6)
+    const usableSpineHeight = textBlockHeight - topBottomMargin;
     
-    // The start position is the same as the interval
-    hubStart = hubInterval;
+    // Calculate spacing between ribs
+    // Formula: usableSpineHeight / (numberOfRibs - 1)
+    // If only 1 rib, place it in the center
+    if (numberOfRibs === 1) {
+      hubInterval = 0;
+      hubStart = textBlockHeight / 2;
+    } else {
+      hubInterval = usableSpineHeight / (parseInt(numberOfRibs.toString()) - 1);
+      // Start position is the top margin
+      hubStart = units === 'inches' ? 0.125 : 0.125 * INCH_TO_MM; // 1/8" from top
+    }
   }
   
   return {
