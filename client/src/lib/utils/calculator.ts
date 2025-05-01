@@ -3,6 +3,20 @@ export const INCH_TO_MM = 25.4;
 export const MM_TO_INCH = 1 / INCH_TO_MM;
 export const FUDGE_FACTOR = 0.125; // 1/8" per side (1/4" total)
 
+// Round to nearest 1/32" for consistent fractional inch calculations
+export function roundTo32nd(value: number): number {
+  const wholePart = Math.floor(value);
+  const decimalPart = value - wholePart;
+  const thirtySeconds = Math.round(decimalPart * 32);
+  
+  // Handle case where rounding pushes to next whole number
+  if (thirtySeconds === 32) {
+    return wholePart + 1;
+  }
+  
+  return wholePart + (thirtySeconds / 32);
+}
+
 // Parse fractional inch input
 export function parseFractionalInch(input: string): number {
   // Handle empty input
@@ -119,8 +133,16 @@ export function calculateValues(state: any) {
     const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
     
     // Calculate yapp using percentage (formula 1)
-    console.log(`EXACT CALCULATION CHECK - spine: ${spineThickness}, yapp%: ${yappPercentageCapped}, raw result: ${spineThickness * (yappPercentageCapped / 100)}`);
-    yapp = (spineThickness * (yappPercentageCapped / 100));
+    const rawYapp = spineThickness * (yappPercentageCapped / 100);
+    console.log(`EXACT CALCULATION CHECK - spine: ${spineThickness}, yapp%: ${yappPercentageCapped}, raw result: ${rawYapp}`);
+    
+    // Round yapp to nearest 1/32" if using inches
+    if (units === 'inches') {
+      yapp = roundTo32nd(rawYapp);
+      console.log(`Yapp rounded to nearest 1/32": ${yapp} (from ${rawYapp})`);
+    } else {
+      yapp = rawYapp;
+    }
   }
   
   // 2. Calculate foldover
@@ -130,8 +152,16 @@ export function calculateValues(state: any) {
     foldover = fixedFoldoverValue;
   } else {
     // Calculate based on yapp and percentage (formula 2)
-    console.log(`EXACT CALCULATION CHECK - yapp: ${yapp}, percentage: ${foldoverPercentage}, result: ${yapp * (foldoverPercentage / 100)}`);
-    foldover = yapp * (foldoverPercentage / 100);
+    const rawFoldover = yapp * (foldoverPercentage / 100);
+    console.log(`EXACT CALCULATION CHECK - yapp: ${yapp}, percentage: ${foldoverPercentage}, result: ${rawFoldover}`);
+    
+    // Round foldover to nearest 1/32" if using inches
+    if (units === 'inches') {
+      foldover = roundTo32nd(rawFoldover);
+      console.log(`Foldover rounded to nearest 1/32": ${foldover} (from ${rawFoldover})`);
+    } else {
+      foldover = rawFoldover;
+    }
   }
   
   // 3. Calculate cover dimensions (formula 3)
@@ -164,8 +194,21 @@ export function calculateValues(state: any) {
   }
   
   // 4. Calculate liner dimensions (formula 4)
-  const linerWidth = coverWidth - (2 * foldover);
-  const linerHeight = coverHeight - (2 * foldover);
+  // For inches, we want liner width to be exactly bibleWidth + 2*yapp
+  // This ensures the liner width fraction is 26/32 (from 2 × 13/32) instead of 27/32
+  let linerWidth, linerHeight;
+  
+  if (units === 'inches') {
+    // Direct calculation to avoid fraction discrepancy
+    linerWidth = bibleWidth + (2 * yapp);
+    linerHeight = textBlockHeight + (2 * yapp);
+    
+    console.log(`Using direct liner calculation: bibleWidth (${bibleWidth}) + 2 × yapp (${2 * yapp}) = ${linerWidth}`);
+  } else {
+    // For mm, we can use the standard formula
+    linerWidth = coverWidth - (2 * foldover);
+    linerHeight = coverHeight - (2 * foldover);
+  }
   
   // 6. Calculate rib (hub) spacing on spine
   let hubStart = 0;
