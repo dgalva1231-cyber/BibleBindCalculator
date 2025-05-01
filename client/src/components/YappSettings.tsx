@@ -14,6 +14,7 @@ export default function YappSettings() {
     setMaxYappPercentage(Math.min(100, Math.floor(maxYappFromWidth)));
   }, [state.measurements.bibleWidth, state.measurements.spineThickness]);
   
+  // Convert fractional inch preset to equivalent mm value if needed
   const handlePresetClick = (value: number) => {
     // Ensure preset doesn't exceed max
     const capped = Math.min(value, maxYappPercentage);

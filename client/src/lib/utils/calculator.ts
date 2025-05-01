@@ -61,19 +61,19 @@ export function formatValue(value: number, units: string, useForCalculation = fa
     const wholePart = Math.floor(value);
     const decimalPart = value - wholePart;
     
-    // Round to nearest 1/16 inch
-    const sixteenths = Math.round(decimalPart * 16);
+    // Round to nearest 1/32 inch
+    const thirtySeconds = Math.round(decimalPart * 32);
     
-    if (sixteenths === 0) {
+    if (thirtySeconds === 0) {
       return `${wholePart} in`;
-    } else if (sixteenths === 16) {
+    } else if (thirtySeconds === 32) {
       return `${wholePart + 1} in`;
     } else {
       // Simplify the fraction if possible
       const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
-      const divisor = gcd(sixteenths, 16);
-      const numerator = sixteenths / divisor;
-      const denominator = 16 / divisor;
+      const divisor = gcd(thirtySeconds, 32);
+      const numerator = thirtySeconds / divisor;
+      const denominator = 32 / divisor;
       
       if (wholePart === 0) {
         return `${numerator}/${denominator} in`;
@@ -82,9 +82,9 @@ export function formatValue(value: number, units: string, useForCalculation = fa
       }
     }
   } else {
-    // For millimeters, round to nearest whole mm
-    const mmValue = value * INCH_TO_MM;
-    return useForCalculation ? mmValue.toString() : `${Math.round(mmValue)} mm`;
+    // For millimeters, we don't need to convert the value if it's already in mm
+    // Just make sure to not double-convert
+    return useForCalculation ? value.toString() : `${Math.round(value)} mm`;
   }
 }
 
@@ -99,6 +99,9 @@ export function calculateValues(state: any) {
   // Ensure yapp is not larger than spine thickness
   const maxYappFromWidth = (bibleWidth / 2) / spineThickness * 100;
   const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
+  
+  // Calculate yapp using percentage - this calculation is unit-independent
+  // since it's a ratio of the spine thickness
   const yapp = (spineThickness * (yappPercentageCapped / 100));
   
   // Calculate foldover (based on yapp and percentage)
@@ -116,7 +119,7 @@ export function calculateValues(state: any) {
   const fudgeFactorValue = fudgeFactor ? 
     (units === 'inches' ? FUDGE_FACTOR * 2 : FUDGE_FACTOR * 2 * INCH_TO_MM) : 0;
   
-  // Calculate cover dimensions
+  // Calculate cover dimensions - when no unit is specified, use direct values
   const coverWidth = bibleWidth + (2 * (yapp + foldover)) + hingeAllowanceTotal + fudgeFactorValue;
   const coverHeight = textBlockHeight + (2 * (yapp + foldover)) + fudgeFactorValue;
   
