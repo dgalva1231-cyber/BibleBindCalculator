@@ -91,7 +91,7 @@ export default function YappSettings() {
             onClick={() => handleFixedPresetClick(0.25)}
             disabled={maxYappPercentage < 25}
           >
-            {state.units === 'inches' ? '¼"' : '6.4mm'}
+            {state.units === 'inches' ? '¼"' : `${(0.25 * INCH_TO_MM).toFixed(1)}mm`}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
@@ -100,7 +100,7 @@ export default function YappSettings() {
             onClick={() => handleFixedPresetClick(0.375)}
             disabled={maxYappPercentage < 37.5}
           >
-            {state.units === 'inches' ? '⅜"' : '9.5mm'}
+            {state.units === 'inches' ? '⅜"' : `${(0.375 * INCH_TO_MM).toFixed(1)}mm`}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
@@ -109,7 +109,7 @@ export default function YappSettings() {
             onClick={() => handleFixedPresetClick(0.5)}
             disabled={maxYappPercentage < 50}
           >
-            {state.units === 'inches' ? '½"' : '12.7mm'}
+            {state.units === 'inches' ? '½"' : `${(0.5 * INCH_TO_MM).toFixed(1)}mm`}
           </button>
         </div>
       </div>

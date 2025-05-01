@@ -5,16 +5,16 @@ import { formatValue } from "@/lib/utils/calculator";
 export default function AdditionalOptions() {
   const { state, updateSetting } = useCalculator();
 
-  // Hinge allowance values from 1/32" to 1/4" in 1/32" increments
+  // Hinge allowance values from 1/32" to 1/4" in 1/32" increments with precise conversion
   const hingeAllowanceOptions = [
-    { value: 0.03125, labelInch: "1/32″", labelMm: "0.79mm" },
-    { value: 0.0625, labelInch: "1/16″", labelMm: "1.59mm" },
-    { value: 0.09375, labelInch: "3/32″", labelMm: "2.38mm" },
-    { value: 0.125, labelInch: "1/8″", labelMm: "3.18mm" },
-    { value: 0.15625, labelInch: "5/32″", labelMm: "3.97mm" },
-    { value: 0.1875, labelInch: "3/16″", labelMm: "4.76mm" },
-    { value: 0.21875, labelInch: "7/32″", labelMm: "5.56mm" },
-    { value: 0.25, labelInch: "1/4″", labelMm: "6.35mm" }
+    { value: 0.03125, labelInch: "1/32″", labelMm: `${(0.03125 * 25.4).toFixed(1)}mm` },
+    { value: 0.0625, labelInch: "1/16″", labelMm: `${(0.0625 * 25.4).toFixed(1)}mm` },
+    { value: 0.09375, labelInch: "3/32″", labelMm: `${(0.09375 * 25.4).toFixed(1)}mm` },
+    { value: 0.125, labelInch: "1/8″", labelMm: `${(0.125 * 25.4).toFixed(1)}mm` },
+    { value: 0.15625, labelInch: "5/32″", labelMm: `${(0.15625 * 25.4).toFixed(1)}mm` },
+    { value: 0.1875, labelInch: "3/16″", labelMm: `${(0.1875 * 25.4).toFixed(1)}mm` },
+    { value: 0.21875, labelInch: "7/32″", labelMm: `${(0.21875 * 25.4).toFixed(1)}mm` },
+    { value: 0.25, labelInch: "1/4″", labelMm: `${(0.25 * 25.4).toFixed(1)}mm` }
   ];
   
   const handleHingeAllowanceChange = (value: string) => {
