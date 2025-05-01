@@ -127,12 +127,16 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
 
   // Calculate values whenever state changes
   useEffect(() => {
-    const calculatedValues = calculateValues(state);
-    
-    setState(prevState => ({
-      ...prevState,
-      calculated: calculatedValues
-    }));
+    try {
+      const calculatedValues = calculateValues(state);
+      
+      setState(prevState => ({
+        ...prevState,
+        calculated: calculatedValues
+      }));
+    } catch (error) {
+      console.error('Error calculating values:', error);
+    }
   }, [state.measurements, state.settings, state.units]);
 
   return (
