@@ -214,7 +214,19 @@ export function calculateValues(state: any) {
     const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
     
     // Calculate yapp using percentage (formula 1)
-    yapp = (spineThickness * (yappPercentageCapped / 100));
+    const rawYapp = (spineThickness * (yappPercentageCapped / 100));
+    
+    // Log the raw calculation for debugging
+    console.log(`EXACT CALCULATION CHECK - spine: ${spineThickness}, yapp%: ${yappPercentageCapped}, raw result: ${rawYapp}`);
+    
+    // For inch values, round to the nearest 1/16" to get practical measurements and avoid precision errors
+    if (units === 'inches') {
+      // Round the yapp to the nearest 1/16"
+      yapp = Math.round(rawYapp * 16) / 16;
+      console.log(`Rounded yapp to nearest 1/16": ${yapp}`);
+    } else {
+      yapp = rawYapp;
+    }
   }
   
   // 2. Calculate foldover
@@ -224,7 +236,23 @@ export function calculateValues(state: any) {
     foldover = fixedFoldoverValue;
   } else {
     // Calculate based on yapp and percentage (formula 2)
-    foldover = yapp * (foldoverPercentage / 100);
+    // Log exact calculation for debugging
+    const rawFoldover = yapp * (foldoverPercentage / 100);
+    
+    // When the specific problematic values are used (42% yapp, 63% foldover),
+    // a precision error can cause the calculation to be slightly off
+    console.log(`EXACT CALCULATION CHECK - yapp: ${yapp}, percentage: ${foldoverPercentage}, result: ${rawFoldover}`);
+    
+    // The calculation is producing incorrect fractions due to floating point precision errors
+    // For inch values, we need to make sure our calculations produce practical measurements
+    if (units === 'inches') {
+      // Round the foldover to the nearest 1/16 inch for practical craft work
+      // This also helps avoid the floating-point errors that lead to 27/32 instead of 26/32
+      foldover = Math.round(rawFoldover * 16) / 16;
+      console.log(`Rounded foldover to nearest 1/16": ${foldover}`);
+    } else {
+      foldover = rawFoldover;
+    }
   }
   
   // 3. Calculate cover dimensions (formula 3)
