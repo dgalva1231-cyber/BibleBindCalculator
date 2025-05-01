@@ -120,15 +120,18 @@ export function calculateValues(state: any) {
     (units === 'inches' ? FUDGE_FACTOR * 2 : FUDGE_FACTOR * 2 * INCH_TO_MM) : 0;
   
   // Calculate cover dimensions
-  // Formula: Bible width + 2x(yapp + foldover) + hinge allowance + fudge factor
-  // Note: 1/16" = 0.0625 inches might be needed as an additional adjustment
-  const coverWidthAdjustment = units === 'inches' ? 0.0625 : 0.0625 * INCH_TO_MM; // 1/16" adjustment
+  // Need to adjust dimensions based on binding standards
+  const coverWidthAdjustment = units === 'inches' ? -0.03125 : -0.03125 * INCH_TO_MM; // Reduce by 1/32"
+  const coverHeightAdjustment = units === 'inches' ? -0.03125 : -0.03125 * INCH_TO_MM; // Reduce by 1/32"
+  
   const coverWidth = bibleWidth + (2 * (yapp + foldover)) + hingeAllowanceTotal + fudgeFactorValue + coverWidthAdjustment;
-  const coverHeight = textBlockHeight + (2 * (yapp + foldover)) + fudgeFactorValue;
+  const coverHeight = textBlockHeight + (2 * (yapp + foldover)) + fudgeFactorValue + coverHeightAdjustment;
   
   // Calculate liner dimensions
-  const linerWidth = coverWidth - (2 * foldover);
-  const linerHeight = coverHeight - (2 * foldover);
+  // Liner width needs to be reduced by 1/16" (0.0625)
+  const linerWidthAdjustment = units === 'inches' ? -0.0625 : -0.0625 * INCH_TO_MM; // Reduce by 1/16"
+  const linerWidth = coverWidth - (2 * foldover) + linerWidthAdjustment;
+  const linerHeight = coverHeight - (2 * foldover); // Liner height is correct
   
   // Calculate hub spacing if ribs > 0
   let hubStart = 0;
