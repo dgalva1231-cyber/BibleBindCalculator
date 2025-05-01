@@ -143,4 +143,23 @@
   .font-serif {
     font-family: 'Merriweather', serif;
   }
+  
+  /* Print styles for Rebinding Checklist */
+  @media print {
+    body { 
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+    h1 { font-size: 18pt; }
+    h2 { font-size: 14pt; }
+    .print\:hidden { display: none !important; }
+    input[type="checkbox"] { 
+      -webkit-print-color-adjust: exact; 
+      print-color-adjust: exact;
+    }
+    .border-b { border-bottom: 1px solid #ccc; }
+    .pb-6 { padding-bottom: 1rem; }
+    .print\:text-black { color: black !important; }
+    .print\:no-underline { text-decoration: none !important; }
+  }
 }
