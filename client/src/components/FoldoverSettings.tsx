@@ -6,20 +6,21 @@ export default function FoldoverSettings() {
   
   // Handle preset buttons for fixed foldover amounts
   const handleFixedPresetClick = (inchValue: number) => {
-    // Convert to mm if in mm mode
+    // Calculate the precise value in current units
     const value = state.units === 'millimeters' 
-      ? inchValue * INCH_TO_MM 
+      ? Number((inchValue * INCH_TO_MM).toFixed(1)) 
       : inchValue;
     
-    // Set the exact foldover value and enable fixed mode
-    updateSetting('fixedFoldoverValue', value);
+    // First disable percentage mode, then set the exact value
     updateSetting('useFixedFoldover', true);
+    updateSetting('fixedFoldoverValue', value);
     
     // Update the percentage slider for visual feedback
-    // For example, if we're setting 1/4", show 25% on the slider
     if (inchValue === 0.25) updateSetting('foldoverPercentage', 25);
     else if (inchValue === 0.375) updateSetting('foldoverPercentage', 37.5);
     else if (inchValue === 0.5) updateSetting('foldoverPercentage', 50);
+    
+    console.log(`Set fixed foldover to ${value} ${state.units}`);
   };
   
   // Handle percentage slider changes
@@ -95,7 +96,7 @@ export default function FoldoverSettings() {
             }`}
             onClick={() => handleFixedPresetClick(0.5)}
           >
-            {state.units === 'inches' ? '½' : '12.7mm'}
+            {state.units === 'inches' ? '½"' : '12.7mm'}
           </button>
         </div>
       </div>
