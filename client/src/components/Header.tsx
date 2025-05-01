@@ -33,7 +33,7 @@ export default function Header() {
               <span className={`px-6 py-2 font-medium cursor-pointer rounded-t-md ${location === '/checklist' 
                 ? 'bg-leather-primary text-white' 
                 : 'bg-leather-light/60 text-leather-dark hover:bg-leather-light'}`}>
-                Rebinding Checklist
+                Checklist
               </span>
             </Link>
           </nav>
