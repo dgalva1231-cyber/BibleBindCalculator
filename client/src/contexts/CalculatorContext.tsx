@@ -125,34 +125,15 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  // Calculate values whenever measurements, settings, or units change
+  // Calculate values whenever state changes
   useEffect(() => {
-    const calculatedValues = calculateValues({
-      measurements: state.measurements,
-      settings: state.settings,
-      units: state.units
-    });
+    const calculatedValues = calculateValues(state);
     
     setState(prevState => ({
       ...prevState,
       calculated: calculatedValues
     }));
-  }, [
-    state.measurements.bibleWidth, 
-    state.measurements.textBlockHeight, 
-    state.measurements.spineThickness,
-    state.settings.yappPercentage,
-    state.settings.useFixedYapp,
-    state.settings.fixedYappValue,
-    state.settings.foldoverPercentage,
-    state.settings.useFixedFoldover,
-    state.settings.fixedFoldoverValue,
-    state.settings.hingeAllowance,
-    state.settings.hingeAllowanceValue,
-    state.settings.fudgeFactor,
-    state.settings.numberOfRibs,
-    state.units
-  ]);
+  }, [state.measurements, state.settings, state.units]);
 
   return (
     <CalculatorContext.Provider

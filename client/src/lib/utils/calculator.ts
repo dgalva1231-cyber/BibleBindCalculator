@@ -57,54 +57,28 @@ export function formatValue(value: number, units: string, useForCalculation = fa
   }
   
   if (units === 'inches') {
-    // Convert to fraction display for inches
+    // Convert to fraction display for inches - round to nearest 1/32 inch
     const wholePart = Math.floor(value);
     const decimalPart = value - wholePart;
     
-    // Define common denominators in order of preference (smaller is better)
-    // We want to use 1/2, 1/4, 1/8, 1/16 whenever possible before going to 1/32
-    const commonDenominators = [2, 4, 8, 16, 32];
+    // Round to nearest 1/32 inch at display time only
+    const thirtySeconds = Math.round(decimalPart * 32);
     
-    // Find the best denominator to use
-    let bestNumerator = 0;
-    let bestDenominator = 32; // Default to 1/32 precision
-    let smallestError = Infinity;
-    
-    for (const denominator of commonDenominators) {
-      const exactNumerator = decimalPart * denominator;
-      const roundedNumerator = Math.round(exactNumerator);
-      const error = Math.abs(roundedNumerator / denominator - decimalPart);
-      
-      // We want the smallest error with the smallest denominator
-      // If the error is the same, prefer the smaller denominator
-      if (error < smallestError || (error === smallestError && denominator < bestDenominator)) {
-        smallestError = error;
-        bestNumerator = roundedNumerator;
-        bestDenominator = denominator;
-      }
-      
-      // If perfect match found, no need to check larger denominators
-      if (error === 0) break;
-    }
-    
-    // Special case: If using 32nds and we can simplify to a smaller denominator, do so
-    if (bestDenominator === 32 && bestNumerator % 2 === 0) {
-      const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
-      const divisor = gcd(bestNumerator, bestDenominator);
-      bestNumerator = bestNumerator / divisor;
-      bestDenominator = bestDenominator / divisor;
-    }
-    
-    // Handle special cases
-    if (bestNumerator === 0) {
+    if (thirtySeconds === 0) {
       return `${wholePart}"`;
-    } else if (bestNumerator === bestDenominator) {
+    } else if (thirtySeconds === 32) {
       return `${wholePart + 1}"`;
     } else {
+      // Simplify the fraction if possible
+      const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
+      const divisor = gcd(thirtySeconds, 32);
+      const numerator = thirtySeconds / divisor;
+      const denominator = 32 / divisor;
+      
       if (wholePart === 0) {
-        return `${bestNumerator}/${bestDenominator}"`;
+        return `${numerator}/${denominator}"`;
       } else {
-        return `${wholePart} ${bestNumerator}/${bestDenominator}"`;
+        return `${wholePart} ${numerator}/${denominator}"`;
       }
     }
   } else {
