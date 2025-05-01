@@ -68,7 +68,7 @@ export default function YappSettings() {
           <span className="text-leather-primary font-medium">
             {state.settings.useFixedYapp ? 
               formatValue(state.settings.fixedYappValue, state.units) : 
-              `${state.settings.yappPercentage.toFixed(1)}%`}
+              `${state.settings.yappPercentage}%`}
           </span>
         </div>
         
@@ -78,7 +78,7 @@ export default function YappSettings() {
           name="yappPercentage" 
           min="0" 
           max={maxYappPercentage} 
-          step="0.5" 
+          step="1" 
           value={state.settings.yappPercentage} 
           onChange={(e) => handlePercentageChange(e.target.value)}
           className="w-full mb-2"

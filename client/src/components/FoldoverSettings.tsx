@@ -57,7 +57,7 @@ export default function FoldoverSettings() {
           <span className="text-leather-primary font-medium">
             {state.settings.useFixedFoldover ? 
               formatValue(state.settings.fixedFoldoverValue, state.units) : 
-              `${state.settings.foldoverPercentage.toFixed(1)}%`}
+              `${state.settings.foldoverPercentage}%`}
           </span>
         </div>
         
@@ -67,7 +67,7 @@ export default function FoldoverSettings() {
           name="foldoverPercentage" 
           min="0" 
           max="100" 
-          step="0.5" 
+          step="1" 
           value={state.settings.foldoverPercentage}
           onChange={(e) => handlePercentageChange(e.target.value)}
           className="w-full mb-2"

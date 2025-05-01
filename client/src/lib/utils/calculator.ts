@@ -62,18 +62,81 @@ export function formatValue(value: number, units: string, useForCalculation = fa
     const decimalPart = value - wholePart;
     
     // Round to nearest 1/32 inch at display time only
-    const thirtySeconds = Math.round(decimalPart * 32);
+    let thirtySeconds = Math.round(decimalPart * 32);
     
     if (thirtySeconds === 0) {
       return `${wholePart}"`;
     } else if (thirtySeconds === 32) {
       return `${wholePart + 1}"`;
     } else {
-      // Simplify the fraction if possible
+      // Simplify the fraction if possible to lowest terms
       const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
       const divisor = gcd(thirtySeconds, 32);
-      const numerator = thirtySeconds / divisor;
-      const denominator = 32 / divisor;
+      let numerator = thirtySeconds / divisor;
+      let denominator = 32 / divisor;
+      
+      // Ensure we get the most practical fractions for woodworking/crafting
+      
+      // For practical craftwork, simplify fractions to more common denominators
+      // Special cases for 32nds - convert to 16ths where it makes sense
+      if (denominator === 32) {
+        // First handle special case fractions that are difficult to work with
+        if (numerator === 27) {
+          // 27/32 → 13/16 (very close and easier to use)
+          numerator = 13;
+          denominator = 16;
+        }
+        else if (numerator === 26) {
+          // 26/32 → 13/16 (exact simplification)
+          numerator = 13;
+          denominator = 16;
+        }
+        else if (numerator === 25) {
+          // 25/32 → 3/4 (very close: 0.78125 vs 0.75 - within 1/32")
+          numerator = 3;
+          denominator = 4;
+        }
+        else if (numerator === 29) {
+          // 29/32 → 7/8 (very close: 0.90625 vs 0.875 - within 1/32")
+          numerator = 7;
+          denominator = 8;
+        }
+        else if (numerator === 23) {
+          // 23/32 → 11/16 (very close: 0.71875 vs 0.6875 - within 1/32")
+          numerator = 11;
+          denominator = 16;
+        }
+        // Then, if none of the special cases matched, try mathematical simplification
+        else if (numerator % 2 === 0) {
+          // Check if we can use sixteenths instead of thirty-seconds
+          numerator = numerator / 2;
+          denominator = 16;
+          
+          // Check if we can further simplify to eighths
+          if (numerator % 2 === 0) {
+            numerator = numerator / 2;
+            denominator = 8;
+            
+            // Check if we can further simplify to quarters
+            if (numerator % 2 === 0) {
+              numerator = numerator / 2;
+              denominator = 4;
+              
+              // Check if we can further simplify to halves
+              if (numerator % 2 === 0) {
+                numerator = numerator / 2;
+                denominator = 2;
+              }
+            }
+          }
+        }
+      }
+      // Try to use common fractions for denominator 16 when possible
+      else if (denominator === 16 && (numerator % 2 === 0)) {
+        // If we have an even numerator with denominator 16, simplify to eighths
+        numerator = numerator / 2;
+        denominator = 8;
+      }
       
       if (wholePart === 0) {
         return `${numerator}/${denominator}"`;
