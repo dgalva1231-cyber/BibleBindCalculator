@@ -119,8 +119,11 @@ export function calculateValues(state: any) {
   const fudgeFactorValue = fudgeFactor ? 
     (units === 'inches' ? FUDGE_FACTOR * 2 : FUDGE_FACTOR * 2 * INCH_TO_MM) : 0;
   
-  // Calculate cover dimensions - when no unit is specified, use direct values
-  const coverWidth = bibleWidth + (2 * (yapp + foldover)) + hingeAllowanceTotal + fudgeFactorValue;
+  // Calculate cover dimensions
+  // Formula: Bible width + 2x(yapp + foldover) + hinge allowance + fudge factor
+  // Note: 1/16" = 0.0625 inches might be needed as an additional adjustment
+  const coverWidthAdjustment = units === 'inches' ? 0.0625 : 0.0625 * INCH_TO_MM; // 1/16" adjustment
+  const coverWidth = bibleWidth + (2 * (yapp + foldover)) + hingeAllowanceTotal + fudgeFactorValue + coverWidthAdjustment;
   const coverHeight = textBlockHeight + (2 * (yapp + foldover)) + fudgeFactorValue;
   
   // Calculate liner dimensions
