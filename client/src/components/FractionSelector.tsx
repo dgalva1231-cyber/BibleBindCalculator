@@ -95,7 +95,12 @@ export default function FractionSelector({
 
   // Update the value when whole or fraction part changes
   const handleWholeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newWholePart = parseInt(e.target.value) || 0;
+    // For millimeters, parse as float to preserve decimal places
+    // For inches, parse as integer for the whole part
+    const newWholePart = units === 'millimeters' 
+      ? parseFloat(e.target.value) || 0 
+      : parseInt(e.target.value) || 0;
+    
     setWholePart(newWholePart);
     onChange(newWholePart + fractionPart);
   };
@@ -144,9 +149,10 @@ export default function FractionSelector({
             <Input
               type="number"
               id={id}
-              value={wholePart}
+              value={wholePart.toFixed(1)}
               onChange={handleWholeChange}
               min={0}
+              step={0.1}
               className="w-24"
             />
             <span className="text-gray-500 text-sm">mm</span>

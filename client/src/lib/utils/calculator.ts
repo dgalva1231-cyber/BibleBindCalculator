@@ -82,9 +82,9 @@ export function formatValue(value: number, units: string, useForCalculation = fa
       }
     }
   } else {
-    // For millimeters, we don't need to convert the value if it's already in mm
+    // For millimeters, we display with one decimal place precision
     // Just make sure to not double-convert
-    return useForCalculation ? value.toString() : `${Math.round(value)} mm`;
+    return useForCalculation ? value.toString() : `${value.toFixed(1)} mm`;
   }
 }
 

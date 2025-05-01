@@ -26,7 +26,8 @@ export default function FractionalInput({
   // Convert numeric value to string when value or units change
   useEffect(() => {
     if (units === 'millimeters') {
-      setInputValue(value.toString());
+      // For millimeters, display with 1 decimal place precision
+      setInputValue(value.toFixed(1));
     } else {
       // For inches, start with decimal value that user will modify
       const wholePart = Math.floor(value);
@@ -63,7 +64,7 @@ export default function FractionalInput({
     }
   };
   
-  const inputStep = units === 'inches' ? '0.0625' : '1';
+  const inputStep = units === 'inches' ? '0.0625' : '0.1';
   const inputClasses = "block w-full rounded-md border-leather-light focus:border-leather-primary focus:ring-leather-primary py-2 px-3";
   
   return (
