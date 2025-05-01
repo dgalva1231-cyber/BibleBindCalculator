@@ -126,6 +126,7 @@ export function calculateValues(state: any) {
     foldover = fixedFoldoverValue;
   } else {
     // Calculate based on yapp and percentage (formula 2)
+    console.log(`EXACT CALCULATION CHECK - yapp: ${yapp}, percentage: ${foldoverPercentage}, result: ${yapp * (foldoverPercentage / 100)}`);
     foldover = yapp * (foldoverPercentage / 100);
   }
   
