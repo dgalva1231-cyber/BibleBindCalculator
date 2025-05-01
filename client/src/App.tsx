@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
+import About from "@/pages/About";
 import RebindingChecklist from "@/pages/RebindingChecklist";
 import { CalculatorProvider } from "@/contexts/CalculatorContext";
 import Header from "@/components/Header";
@@ -17,6 +18,7 @@ function Router() {
         <Header />
         <Switch>
           <Route path="/" component={Home}/>
+          <Route path="/about" component={About}/>
           <Route path="/checklist" component={RebindingChecklist}/>
           <Route component={NotFound} />
         </Switch>

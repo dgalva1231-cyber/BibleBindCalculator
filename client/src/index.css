@@ -144,6 +144,39 @@
     font-family: 'Merriweather', serif;
   }
   
+  /* Custom prose styling for the leather theme */
+  .prose-leather h1 {
+    color: hsl(var(--leather-dark));
+    font-family: 'Merriweather', serif;
+  }
+  
+  .prose-leather h2,
+  .prose-leather h3,
+  .prose-leather h4,
+  .prose-leather h5,
+  .prose-leather h6 {
+    color: hsl(var(--leather-primary));
+    font-family: 'Merriweather', serif;
+  }
+  
+  .prose-leather a {
+    color: hsl(var(--leather-primary));
+    font-weight: 500;
+    text-decoration: none;
+  }
+  
+  .prose-leather a:hover {
+    text-decoration: underline;
+  }
+  
+  .prose-leather strong {
+    color: hsl(var(--leather-dark));
+  }
+  
+  .prose-leather ul li::marker {
+    color: hsl(var(--leather-primary));
+  }
+  
   /* Print styles for Rebinding Checklist */
   @media print {
     body { 
