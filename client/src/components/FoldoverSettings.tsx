@@ -1,20 +1,25 @@
 import { useCalculator } from "@/hooks/useCalculator";
-import { formatValue } from "@/lib/utils/calculator";
+import { formatValue, INCH_TO_MM } from "@/lib/utils/calculator";
 
 export default function FoldoverSettings() {
   const { state, updateSetting } = useCalculator();
   
   // Handle preset buttons for fixed foldover amounts
-  const handleFixedPresetClick = (value: number) => {
+  const handleFixedPresetClick = (inchValue: number) => {
+    // Convert to mm if in mm mode
+    const value = state.units === 'millimeters' 
+      ? inchValue * INCH_TO_MM 
+      : inchValue;
+    
     // Set the exact foldover value and enable fixed mode
     updateSetting('fixedFoldoverValue', value);
     updateSetting('useFixedFoldover', true);
     
     // Update the percentage slider for visual feedback
     // For example, if we're setting 1/4", show 25% on the slider
-    if (value === 0.25) updateSetting('foldoverPercentage', 25);
-    else if (value === 0.375) updateSetting('foldoverPercentage', 37.5);
-    else if (value === 0.5) updateSetting('foldoverPercentage', 50);
+    if (inchValue === 0.25) updateSetting('foldoverPercentage', 25);
+    else if (inchValue === 0.375) updateSetting('foldoverPercentage', 37.5);
+    else if (inchValue === 0.5) updateSetting('foldoverPercentage', 50);
   };
   
   // Handle percentage slider changes
@@ -24,9 +29,18 @@ export default function FoldoverSettings() {
     updateSetting('useFixedFoldover', false);
   };
   
-  // Check if the fixed preset is active
-  const isFixedPresetActive = (value: number) => {
-    return state.settings.useFixedFoldover && state.settings.fixedFoldoverValue === value;
+  // Check if the fixed preset is active based on inch value
+  const isFixedPresetActive = (inchValue: number) => {
+    if (!state.settings.useFixedFoldover) return false;
+    
+    // Get the expected value in current units
+    const expectedValue = state.units === 'millimeters'
+      ? inchValue * INCH_TO_MM
+      : inchValue;
+    
+    // Allow for small rounding differences (0.01 for inches, 0.1 for mm)
+    const tolerance = state.units === 'millimeters' ? 0.1 : 0.01;
+    return Math.abs(state.settings.fixedFoldoverValue - expectedValue) < tolerance;
   };
   
   return (
@@ -65,7 +79,7 @@ export default function FoldoverSettings() {
             }`}
             onClick={() => handleFixedPresetClick(0.25)}
           >
-            {state.units === 'inches' ? '¼' : '6.35mm'}
+            {state.units === 'inches' ? '¼"' : '6.4mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
@@ -73,7 +87,7 @@ export default function FoldoverSettings() {
             }`}
             onClick={() => handleFixedPresetClick(0.375)}
           >
-            {state.units === 'inches' ? '⅜' : '9.53mm'}
+            {state.units === 'inches' ? '⅜"' : '9.5mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${

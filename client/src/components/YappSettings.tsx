@@ -1,5 +1,5 @@
 import { useCalculator } from "@/hooks/useCalculator";
-import { formatValue } from "@/lib/utils/calculator";
+import { formatValue, INCH_TO_MM } from "@/lib/utils/calculator";
 import { useEffect, useState } from "react";
 
 export default function YappSettings() {
@@ -15,16 +15,20 @@ export default function YappSettings() {
   }, [state.measurements.bibleWidth, state.measurements.spineThickness]);
   
   // Handle preset buttons for fixed yapp amounts
-  const handleFixedPresetClick = (value: number) => {
+  const handleFixedPresetClick = (inchValue: number) => {
+    // Convert to mm if in mm mode
+    const value = state.units === 'millimeters' 
+      ? inchValue * INCH_TO_MM 
+      : inchValue;
+    
     // Set the exact yapp value and enable fixed mode
     updateSetting('fixedYappValue', value);
     updateSetting('useFixedYapp', true);
     
     // Update the percentage slider for visual feedback
-    // For example, if we're setting 1/4", show 25% on the slider
-    if (value === 0.25) updateSetting('yappPercentage', 25);
-    else if (value === 0.375) updateSetting('yappPercentage', 37.5);
-    else if (value === 0.5) updateSetting('yappPercentage', 50);
+    if (inchValue === 0.25) updateSetting('yappPercentage', 25);
+    else if (inchValue === 0.375) updateSetting('yappPercentage', 37.5);
+    else if (inchValue === 0.5) updateSetting('yappPercentage', 50);
   };
   
   // Handle percentage slider changes
@@ -36,9 +40,18 @@ export default function YappSettings() {
     updateSetting('useFixedYapp', false);
   };
   
-  // Check if the fixed preset is active
-  const isFixedPresetActive = (value: number) => {
-    return state.settings.useFixedYapp && state.settings.fixedYappValue === value;
+  // Check if the fixed preset is active based on inch value
+  const isFixedPresetActive = (inchValue: number) => {
+    if (!state.settings.useFixedYapp) return false;
+    
+    // Get the expected value in current units
+    const expectedValue = state.units === 'millimeters'
+      ? inchValue * INCH_TO_MM
+      : inchValue;
+    
+    // Allow for small rounding differences (0.01 for inches, 0.1 for mm)
+    const tolerance = state.units === 'millimeters' ? 0.1 : 0.01;
+    return Math.abs(state.settings.fixedYappValue - expectedValue) < tolerance;
   };
   
   return (
