@@ -26,8 +26,14 @@ export default function FractionalInput({
   // Convert numeric value to string when value or units change
   useEffect(() => {
     if (units === 'millimeters') {
-      // For millimeters, display with 1 decimal place precision
-      setInputValue(value.toFixed(1));
+      // Keep the internal value as precise as possible
+      // Only format for display purposes, not for computation
+      const displayValue = value.toFixed(1);
+      
+      // If the user has modified the value, don't override their input
+      if (document.activeElement?.id !== id) {
+        setInputValue(displayValue);
+      }
     } else {
       // For inches, start with decimal value that user will modify
       const wholePart = Math.floor(value);
@@ -42,7 +48,7 @@ export default function FractionalInput({
         }
       }
     }
-  }, [value, units]);
+  }, [value, units, id, inputValue]);
   
   // Handle input change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {

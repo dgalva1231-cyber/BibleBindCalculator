@@ -149,7 +149,8 @@ export default function FractionSelector({
             <Input
               type="number"
               id={id}
-              value={wholePart.toFixed(1)}
+              // Display with 1 decimal place, but keep full precision internally
+              value={parseFloat(wholePart.toFixed(3)).toString()}
               onChange={handleWholeChange}
               min={0}
               step={0.1}
