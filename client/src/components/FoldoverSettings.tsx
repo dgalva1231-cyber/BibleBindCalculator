@@ -22,10 +22,8 @@ export default function FoldoverSettings() {
   };
   
   // Handle percentage slider changes
-  const handlePercentageChange = (value: string | number) => {
-    // Parse as a float for better precision
-    const parsedValue = typeof value === 'string' ? parseFloat(value) : value;
-    updateSetting('foldoverPercentage', parsedValue);
+  const handlePercentageChange = (value: number) => {
+    updateSetting('foldoverPercentage', value);
     // When manually adjusting percentage, switch to percentage mode
     updateSetting('useFixedFoldover', false);
   };
@@ -69,7 +67,7 @@ export default function FoldoverSettings() {
           max="100" 
           step="1" 
           value={state.settings.foldoverPercentage}
-          onChange={(e) => handlePercentageChange(e.target.value)}
+          onChange={(e) => handlePercentageChange(parseInt(e.target.value))}
           className="w-full mb-2"
         />
         

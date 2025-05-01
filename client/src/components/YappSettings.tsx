@@ -32,10 +32,9 @@ export default function YappSettings() {
   };
   
   // Handle percentage slider changes
-  const handlePercentageChange = (value: string | number) => {
-    // Parse as a float for better precision and ensure it doesn't exceed max
-    const parsedValue = typeof value === 'string' ? parseFloat(value) : value;
-    const capped = Math.min(parsedValue, maxYappPercentage);
+  const handlePercentageChange = (value: number) => {
+    // Ensure preset doesn't exceed max
+    const capped = Math.min(value, maxYappPercentage);
     updateSetting('yappPercentage', capped);
     // When manually adjusting percentage, switch to percentage mode
     updateSetting('useFixedYapp', false);
@@ -80,7 +79,7 @@ export default function YappSettings() {
           max={maxYappPercentage} 
           step="1" 
           value={state.settings.yappPercentage} 
-          onChange={(e) => handlePercentageChange(e.target.value)}
+          onChange={(e) => handlePercentageChange(parseInt(e.target.value))}
           className="w-full mb-2"
         />
         

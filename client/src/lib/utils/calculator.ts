@@ -62,116 +62,18 @@ export function formatValue(value: number, units: string, useForCalculation = fa
     const decimalPart = value - wholePart;
     
     // Round to nearest 1/32 inch at display time only
-    // For decimal parts near 0.84375 (which is 27/32), we want to get 13/16 (0.8125) instead
-    // Let's base our approach on 16ths rather than 32nds as it's more practical for craftwork
-    
-    // First, round to the nearest 1/16 for practical craftwork
-    const sixteenths = Math.round(decimalPart * 16);
-    
-    // Determine if we really need 32nds precision or if 16ths is sufficient
-    const roundingDifference = Math.abs(decimalPart - (sixteenths / 16));
-    const needsMorePrecision = roundingDifference > 0.01; // If rounding error > 0.01 (about 1/100"), use 32nds
-    
-    let thirtySeconds;
-    
-    if (needsMorePrecision) {
-        // Use 32nds for precision but avoid problematic values
-        thirtySeconds = Math.round(decimalPart * 32);
-        
-        // Special case handling for 27/32 and other difficult fractions
-        if (thirtySeconds === 27) {
-            // Force to 26/32 (13/16) for craftwork friendliness
-            thirtySeconds = 26;
-        } else if (thirtySeconds === 29) {
-            // 29/32 is very close to 7/8 (28/32)
-            thirtySeconds = 28;
-        } else if (thirtySeconds === 25) {
-            // 25/32 is close to 3/4 (24/32)
-            thirtySeconds = 24;
-        } else if (thirtySeconds === 23) {
-            // 23/32 is close to 11/16 (22/32)
-            thirtySeconds = 22;
-        }
-    } else {
-        // Use 16ths for cleaner fractions
-        thirtySeconds = sixteenths * 2;
-    }
-    
-    console.log(`Decimal: ${decimalPart}, Using: ${thirtySeconds}/32 (${thirtySeconds/2}/16)`);
+    const thirtySeconds = Math.round(decimalPart * 32);
     
     if (thirtySeconds === 0) {
       return `${wholePart}"`;
     } else if (thirtySeconds === 32) {
       return `${wholePart + 1}"`;
     } else {
-      // Simplify the fraction if possible to lowest terms
+      // Simplify the fraction if possible
       const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
       const divisor = gcd(thirtySeconds, 32);
-      let numerator = thirtySeconds / divisor;
-      let denominator = 32 / divisor;
-      
-      // Ensure we get the most practical fractions for woodworking/crafting
-      
-      // For practical craftwork, simplify fractions to more common denominators
-      // Special cases for 32nds - convert to 16ths where it makes sense
-      if (denominator === 32) {
-        // First handle special case fractions that are difficult to work with
-        if (numerator === 27) {
-          // 27/32 → 13/16 (very close and easier to use)
-          numerator = 13;
-          denominator = 16;
-        }
-        else if (numerator === 26) {
-          // 26/32 → 13/16 (exact simplification)
-          numerator = 13;
-          denominator = 16;
-        }
-        else if (numerator === 25) {
-          // 25/32 → 3/4 (very close: 0.78125 vs 0.75 - within 1/32")
-          numerator = 3;
-          denominator = 4;
-        }
-        else if (numerator === 29) {
-          // 29/32 → 7/8 (very close: 0.90625 vs 0.875 - within 1/32")
-          numerator = 7;
-          denominator = 8;
-        }
-        else if (numerator === 23) {
-          // 23/32 → 11/16 (very close: 0.71875 vs 0.6875 - within 1/32")
-          numerator = 11;
-          denominator = 16;
-        }
-        // Then, if none of the special cases matched, try mathematical simplification
-        else if (numerator % 2 === 0) {
-          // Check if we can use sixteenths instead of thirty-seconds
-          numerator = numerator / 2;
-          denominator = 16;
-          
-          // Check if we can further simplify to eighths
-          if (numerator % 2 === 0) {
-            numerator = numerator / 2;
-            denominator = 8;
-            
-            // Check if we can further simplify to quarters
-            if (numerator % 2 === 0) {
-              numerator = numerator / 2;
-              denominator = 4;
-              
-              // Check if we can further simplify to halves
-              if (numerator % 2 === 0) {
-                numerator = numerator / 2;
-                denominator = 2;
-              }
-            }
-          }
-        }
-      }
-      // Try to use common fractions for denominator 16 when possible
-      else if (denominator === 16 && (numerator % 2 === 0)) {
-        // If we have an even numerator with denominator 16, simplify to eighths
-        numerator = numerator / 2;
-        denominator = 8;
-      }
+      const numerator = thirtySeconds / divisor;
+      const denominator = 32 / divisor;
       
       if (wholePart === 0) {
         return `${numerator}/${denominator}"`;
@@ -214,19 +116,7 @@ export function calculateValues(state: any) {
     const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
     
     // Calculate yapp using percentage (formula 1)
-    const rawYapp = (spineThickness * (yappPercentageCapped / 100));
-    
-    // Log the raw calculation for debugging
-    console.log(`EXACT CALCULATION CHECK - spine: ${spineThickness}, yapp%: ${yappPercentageCapped}, raw result: ${rawYapp}`);
-    
-    // For inch values, round to the nearest 1/16" to get practical measurements and avoid precision errors
-    if (units === 'inches') {
-      // Round the yapp to the nearest 1/16"
-      yapp = Math.round(rawYapp * 16) / 16;
-      console.log(`Rounded yapp to nearest 1/16": ${yapp}`);
-    } else {
-      yapp = rawYapp;
-    }
+    yapp = (spineThickness * (yappPercentageCapped / 100));
   }
   
   // 2. Calculate foldover
@@ -236,53 +126,13 @@ export function calculateValues(state: any) {
     foldover = fixedFoldoverValue;
   } else {
     // Calculate based on yapp and percentage (formula 2)
-    // Log exact calculation for debugging
-    const rawFoldover = yapp * (foldoverPercentage / 100);
-    
-    // When the specific problematic values are used (42% yapp, 63% foldover),
-    // a precision error can cause the calculation to be slightly off
-    console.log(`EXACT CALCULATION CHECK - yapp: ${yapp}, percentage: ${foldoverPercentage}, result: ${rawFoldover}`);
-    
-    // The calculation is producing incorrect fractions due to floating point precision errors
-    // For inch values, we need to make sure our calculations produce practical measurements
-    if (units === 'inches') {
-      // Round the foldover to the nearest 1/16 inch for practical craft work
-      // This also helps avoid the floating-point errors that lead to 27/32 instead of 26/32
-      foldover = Math.round(rawFoldover * 16) / 16;
-      console.log(`Rounded foldover to nearest 1/16": ${foldover}`);
-    } else {
-      foldover = rawFoldover;
-    }
+    foldover = yapp * (foldoverPercentage / 100);
   }
   
   // 3. Calculate cover dimensions (formula 3)
   // Start with basic dimensions
-  
-  // Modify the calculation to ensure we get craftwork-friendly measurements
-  // This is important for precision leather work
-  
-  // Function to round to the nearest 1/16" (0.0625")
-  const roundToSixteenth = (value: number) => Math.round(value * 16) / 16;
-  
-  // First calculate the exact values with full floating point precision
-  const rawCoverWidth = bibleWidth + (2 * (yapp + foldover));
-  const rawCoverHeight = textBlockHeight + (2 * (yapp + foldover));
-  
-  // For inch calculations, ensure we get values that are practical for craftspeople
-  let coverWidth, coverHeight;
-  if (units === 'inches') {
-    // Round to the nearest 1/16" to avoid awkward fractions like 27/32
-    coverWidth = roundToSixteenth(rawCoverWidth);
-    coverHeight = roundToSixteenth(rawCoverHeight);
-    
-    // Debug logs to see the difference
-    console.log(`Raw cover width: ${rawCoverWidth}, Rounded to 1/16": ${coverWidth}`);
-    console.log(`Raw cover height: ${rawCoverHeight}, Rounded to 1/16": ${coverHeight}`);
-  } else {
-    // For mm, keep original calculation with full precision
-    coverWidth = rawCoverWidth;
-    coverHeight = rawCoverHeight;
-  }
+  let coverWidth = bibleWidth + (2 * (yapp + foldover));
+  let coverHeight = textBlockHeight + (2 * (yapp + foldover));
   
   // Apply hinge allowance if enabled (adds 1/4" total - 1/8" to each side)
   if (hingeAllowance) {
@@ -306,16 +156,8 @@ export function calculateValues(state: any) {
   }
   
   // 4. Calculate liner dimensions (formula 4)
-  let linerWidth = coverWidth - (2 * foldover);
-  let linerHeight = coverHeight - (2 * foldover);
-  
-  // Apply the same rounding to liner dimensions for craftwork-friendly measurements
-  if (units === 'inches') {
-    linerWidth = roundToSixteenth(linerWidth);
-    linerHeight = roundToSixteenth(linerHeight);
-    console.log(`Raw liner width: ${coverWidth - (2 * foldover)}, Rounded to 1/16": ${linerWidth}`);
-    console.log(`Raw liner height: ${coverHeight - (2 * foldover)}, Rounded to 1/16": ${linerHeight}`);
-  }
+  const linerWidth = coverWidth - (2 * foldover);
+  const linerHeight = coverHeight - (2 * foldover);
   
   // 6. Calculate rib (hub) spacing on spine
   let hubStart = 0;
@@ -336,13 +178,6 @@ export function calculateValues(state: any) {
       hubStart = textBlockHeight / 2;
     } else {
       hubInterval = usableSpineHeight / (parseInt(numberOfRibs.toString()) - 1);
-      
-      // Round the hub interval to the nearest 1/16" for inches to ensure practical measurements
-      if (units === 'inches') {
-        hubInterval = roundToSixteenth(hubInterval);
-        console.log(`Raw hub interval: ${usableSpineHeight / (parseInt(numberOfRibs.toString()) - 1)}, Rounded: ${hubInterval}`);
-      }
-      
       // Start position is the top margin
       hubStart = units === 'inches' ? 0.125 : 0.125 * INCH_TO_MM; // 1/8" from top
     }
