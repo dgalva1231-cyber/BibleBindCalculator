@@ -65,9 +65,9 @@ export function formatValue(value: number, units: string, useForCalculation = fa
     const thirtySeconds = Math.round(decimalPart * 32);
     
     if (thirtySeconds === 0) {
-      return `${wholePart} in`;
+      return `${wholePart}"`;
     } else if (thirtySeconds === 32) {
-      return `${wholePart + 1} in`;
+      return `${wholePart + 1}"`;
     } else {
       // Simplify the fraction if possible
       const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
@@ -76,15 +76,15 @@ export function formatValue(value: number, units: string, useForCalculation = fa
       const denominator = 32 / divisor;
       
       if (wholePart === 0) {
-        return `${numerator}/${denominator} in`;
+        return `${numerator}/${denominator}"`;
       } else {
-        return `${wholePart} ${numerator}/${denominator} in`;
+        return `${wholePart} ${numerator}/${denominator}"`;
       }
     }
   } else {
     // For millimeters, display with one decimal place precision
     // Round only at the final display step
-    return `${value.toFixed(1)} mm`;
+    return `${value.toFixed(1)}mm`;
   }
 }
 

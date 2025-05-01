@@ -99,7 +99,7 @@ export default function AdditionalOptions() {
             <span className="text-xs text-gray-500 ml-1">
               {state.units === 'inches' 
                 ? '(adds 1/8" to each side for all measurements)' 
-                : '(adds 3.2mm to each side for all measurements)'}
+                : `(adds ${(0.125 * 25.4).toFixed(1)}mm to each side for all measurements)`}
             </span>
           </label>
         </div>
