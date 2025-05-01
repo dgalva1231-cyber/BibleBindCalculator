@@ -7,14 +7,22 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import RebindingChecklist from "@/pages/RebindingChecklist";
 import { CalculatorProvider } from "@/contexts/CalculatorContext";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Home}/>
-      <Route path="/checklist" component={RebindingChecklist}/>
-      <Route component={NotFound} />
-    </Switch>
+    <div className="bg-leather-cream font-sans min-h-screen">
+      <div className="container mx-auto px-4 py-8 max-w-3xl">
+        <Header />
+        <Switch>
+          <Route path="/" component={Home}/>
+          <Route path="/checklist" component={RebindingChecklist}/>
+          <Route component={NotFound} />
+        </Switch>
+        <Footer />
+      </div>
+    </div>
   );
 }
 

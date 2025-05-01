@@ -134,7 +134,7 @@ export default function RebindingChecklist() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4">
+    <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-leather-light p-6">
       <div className="print:hidden flex justify-end items-center mb-6 gap-2">
         <Button 
           variant="outline" 
@@ -152,8 +152,6 @@ export default function RebindingChecklist() {
           Reset All
         </Button>
       </div>
-      
-      <h1 className="text-2xl font-serif font-semibold text-leather-dark mb-4 print:text-center">Bible Rebinding Checklist</h1>
       
       <div className="print:text-black">
         <p className="mb-6 text-leather-dark print:text-black">
