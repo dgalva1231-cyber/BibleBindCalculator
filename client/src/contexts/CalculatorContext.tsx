@@ -11,6 +11,8 @@ export interface CalculatorState {
   };
   settings: {
     yappPercentage: number;
+    useFixedYapp: boolean;
+    fixedYappValue: number;
     foldoverPercentage: number;
     useFixedFoldover: boolean;
     fixedFoldoverValue: number;
@@ -51,6 +53,8 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
     },
     settings: {
       yappPercentage: 25,
+      useFixedYapp: false,
+      fixedYappValue: 0.25, // Default to 1/4"
       foldoverPercentage: 50,
       useFixedFoldover: false,
       fixedFoldoverValue: 0.25, // Default to 1/4"
@@ -104,10 +108,19 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
         spineThickness: convertValue(prevState.measurements.spineThickness, fromUnit, toUnit)
       };
       
+      // Convert fixed values in settings
+      const convertedSettings = {
+        ...prevState.settings,
+        fixedYappValue: convertValue(prevState.settings.fixedYappValue, fromUnit, toUnit),
+        fixedFoldoverValue: convertValue(prevState.settings.fixedFoldoverValue, fromUnit, toUnit),
+        hingeAllowanceValue: convertValue(prevState.settings.hingeAllowanceValue, fromUnit, toUnit)
+      };
+      
       return {
         ...prevState,
         units,
-        measurements: convertedMeasurements
+        measurements: convertedMeasurements,
+        settings: convertedSettings
       };
     });
   };

@@ -104,13 +104,20 @@ export function calculateValues(state: any) {
   } = state.settings;
   const { units } = state;
   
-  // 1. Calculate yapp (based on spine thickness and percentage)
-  // Ensure yapp is not larger than spine thickness
-  const maxYappFromWidth = (bibleWidth / 2) / spineThickness * 100;
-  const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
-  
-  // Calculate yapp using percentage (formula 1)
-  const yapp = (spineThickness * (yappPercentageCapped / 100));
+  // 1. Calculate yapp
+  let yapp;
+  if (state.settings.useFixedYapp) {
+    // Use the fixed yapp value (already in current units)
+    yapp = state.settings.fixedYappValue;
+  } else {
+    // Calculate yapp based on percentage (formula 1)
+    // Ensure yapp is not larger than spine thickness
+    const maxYappFromWidth = (bibleWidth / 2) / spineThickness * 100;
+    const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
+    
+    // Calculate yapp using percentage (formula 1)
+    yapp = (spineThickness * (yappPercentageCapped / 100));
+  }
   
   // 2. Calculate foldover
   let foldover;
