@@ -4,8 +4,29 @@ import { formatValue } from "@/lib/utils/calculator";
 export default function FoldoverSettings() {
   const { state, updateSetting } = useCalculator();
   
-  const handlePresetClick = (value: number) => {
+  // Handle preset buttons for fixed foldover amounts
+  const handleFixedPresetClick = (value: number) => {
+    // Set the exact foldover value and enable fixed mode
+    updateSetting('fixedFoldoverValue', value);
+    updateSetting('useFixedFoldover', true);
+    
+    // Update the percentage slider for visual feedback
+    // For example, if we're setting 1/4", show 25% on the slider
+    if (value === 0.25) updateSetting('foldoverPercentage', 25);
+    else if (value === 0.375) updateSetting('foldoverPercentage', 37.5);
+    else if (value === 0.5) updateSetting('foldoverPercentage', 50);
+  };
+  
+  // Handle percentage slider changes
+  const handlePercentageChange = (value: number) => {
     updateSetting('foldoverPercentage', value);
+    // When manually adjusting percentage, switch to percentage mode
+    updateSetting('useFixedFoldover', false);
+  };
+  
+  // Check if the fixed preset is active
+  const isFixedPresetActive = (value: number) => {
+    return state.settings.useFixedFoldover && state.settings.fixedFoldoverValue === value;
   };
   
   return (
@@ -16,10 +37,12 @@ export default function FoldoverSettings() {
       <div className="mb-4">
         <div className="flex justify-between items-center mb-2">
           <label htmlFor="foldoverPercentage" className="text-sm font-medium text-leather-dark">
-            Foldover Percentage (of yapp)
+            {state.settings.useFixedFoldover ? 'Fixed Foldover' : 'Foldover Percentage (of yapp)'}
           </label>
           <span className="text-leather-primary font-medium">
-            {state.settings.foldoverPercentage}%
+            {state.settings.useFixedFoldover ? 
+              formatValue(state.settings.fixedFoldoverValue, state.units) : 
+              `${state.settings.foldoverPercentage}%`}
           </span>
         </div>
         
@@ -31,32 +54,32 @@ export default function FoldoverSettings() {
           max="100" 
           step="1" 
           value={state.settings.foldoverPercentage}
-          onChange={(e) => updateSetting('foldoverPercentage', parseInt(e.target.value))}
+          onChange={(e) => handlePercentageChange(parseInt(e.target.value))}
           className="w-full mb-2"
         />
         
         <div className="flex gap-2 mt-3">
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
-              state.settings.foldoverPercentage === 25 ? 'bg-leather-secondary' : 'bg-leather-light'
+              isFixedPresetActive(0.25) ? 'bg-leather-secondary' : 'bg-leather-light'
             }`}
-            onClick={() => handlePresetClick(25)}
+            onClick={() => handleFixedPresetClick(0.25)}
           >
             {state.units === 'inches' ? '¼' : '6.35mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
-              state.settings.foldoverPercentage === 37.5 ? 'bg-leather-secondary' : 'bg-leather-light'
+              isFixedPresetActive(0.375) ? 'bg-leather-secondary' : 'bg-leather-light'
             }`}
-            onClick={() => handlePresetClick(37.5)}
+            onClick={() => handleFixedPresetClick(0.375)}
           >
             {state.units === 'inches' ? '⅜' : '9.53mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
-              state.settings.foldoverPercentage === 50 ? 'bg-leather-secondary' : 'bg-leather-light'
+              isFixedPresetActive(0.5) ? 'bg-leather-secondary' : 'bg-leather-light'
             }`}
-            onClick={() => handlePresetClick(50)}
+            onClick={() => handleFixedPresetClick(0.5)}
           >
             {state.units === 'inches' ? '½' : '12.7mm'}
           </button>

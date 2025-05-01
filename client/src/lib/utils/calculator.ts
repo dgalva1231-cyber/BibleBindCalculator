@@ -92,7 +92,16 @@ export function formatValue(value: number, units: string, useForCalculation = fa
 export function calculateValues(state: any) {
   // Get the basic measurements
   const { bibleWidth, textBlockHeight, spineThickness } = state.measurements;
-  const { yappPercentage, foldoverPercentage, hingeAllowance, hingeAllowanceValue, fudgeFactor, numberOfRibs } = state.settings;
+  const { 
+    yappPercentage, 
+    foldoverPercentage, 
+    useFixedFoldover,
+    fixedFoldoverValue,
+    hingeAllowance, 
+    hingeAllowanceValue, 
+    fudgeFactor, 
+    numberOfRibs 
+  } = state.settings;
   const { units } = state;
   
   // 1. Calculate yapp (based on spine thickness and percentage)
@@ -103,8 +112,15 @@ export function calculateValues(state: any) {
   // Calculate yapp using percentage (formula 1)
   const yapp = (spineThickness * (yappPercentageCapped / 100));
   
-  // 2. Calculate foldover (based on yapp and percentage - formula 2)
-  const foldover = yapp * (foldoverPercentage / 100);
+  // 2. Calculate foldover
+  let foldover;
+  if (useFixedFoldover) {
+    // Use the fixed foldover value (already in current units)
+    foldover = fixedFoldoverValue;
+  } else {
+    // Calculate based on yapp and percentage (formula 2)
+    foldover = yapp * (foldoverPercentage / 100);
+  }
   
   // 3. Calculate cover dimensions (formula 3)
   // Start with basic dimensions

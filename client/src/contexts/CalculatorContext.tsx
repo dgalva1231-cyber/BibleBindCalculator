@@ -12,6 +12,8 @@ export interface CalculatorState {
   settings: {
     yappPercentage: number;
     foldoverPercentage: number;
+    useFixedFoldover: boolean;
+    fixedFoldoverValue: number;
     hingeAllowance: boolean;
     hingeAllowanceValue: number;
     fudgeFactor: boolean;
@@ -50,6 +52,8 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
     settings: {
       yappPercentage: 25,
       foldoverPercentage: 50,
+      useFixedFoldover: false,
+      fixedFoldoverValue: 0.25, // Default to 1/4"
       hingeAllowance: false,
       hingeAllowanceValue: 0.125, // Default to 1/8"
       fudgeFactor: false,
