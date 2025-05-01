@@ -32,9 +32,10 @@ export default function YappSettings() {
   };
   
   // Handle percentage slider changes
-  const handlePercentageChange = (value: number) => {
-    // Ensure preset doesn't exceed max
-    const capped = Math.min(value, maxYappPercentage);
+  const handlePercentageChange = (value: string | number) => {
+    // Parse as a float for better precision and ensure it doesn't exceed max
+    const parsedValue = typeof value === 'string' ? parseFloat(value) : value;
+    const capped = Math.min(parsedValue, maxYappPercentage);
     updateSetting('yappPercentage', capped);
     // When manually adjusting percentage, switch to percentage mode
     updateSetting('useFixedYapp', false);
@@ -67,7 +68,7 @@ export default function YappSettings() {
           <span className="text-leather-primary font-medium">
             {state.settings.useFixedYapp ? 
               formatValue(state.settings.fixedYappValue, state.units) : 
-              `${state.settings.yappPercentage}%`}
+              `${state.settings.yappPercentage.toFixed(1)}%`}
           </span>
         </div>
         
@@ -77,9 +78,9 @@ export default function YappSettings() {
           name="yappPercentage" 
           min="0" 
           max={maxYappPercentage} 
-          step="1" 
+          step="0.5" 
           value={state.settings.yappPercentage} 
-          onChange={(e) => handlePercentageChange(parseInt(e.target.value))}
+          onChange={(e) => handlePercentageChange(e.target.value)}
           className="w-full mb-2"
         />
         
