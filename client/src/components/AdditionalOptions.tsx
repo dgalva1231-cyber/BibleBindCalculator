@@ -71,11 +71,7 @@ export default function AdditionalOptions() {
                   </SelectContent>
                 </Select>
                 
-                {state.units === 'millimeters' && (
-                  <span className="text-xs text-gray-500">
-                    ({formatValue(state.settings.hingeAllowanceValue, state.units)})
-                  </span>
-                )}
+
               </div>
               <p className="text-xs text-gray-500 mt-1">
                 Note: This is a total amount, not per side
