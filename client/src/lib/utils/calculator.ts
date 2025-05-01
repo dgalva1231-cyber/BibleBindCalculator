@@ -64,6 +64,9 @@ export function formatValue(value: number, units: string, useForCalculation = fa
     // Round to nearest 1/32 inch at display time only
     const thirtySeconds = Math.round(decimalPart * 32);
     
+    // Log for debugging fraction rounding
+    console.log(`Decimal: ${decimalPart}, Using: ${thirtySeconds}/32 (${Math.floor(thirtySeconds/2)}/16)`);
+    
     if (thirtySeconds === 0) {
       return `${wholePart}"`;
     } else if (thirtySeconds === 32) {
@@ -116,6 +119,7 @@ export function calculateValues(state: any) {
     const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
     
     // Calculate yapp using percentage (formula 1)
+    console.log(`EXACT CALCULATION CHECK - spine: ${spineThickness}, yapp%: ${yappPercentageCapped}, raw result: ${spineThickness * (yappPercentageCapped / 100)}`);
     yapp = (spineThickness * (yappPercentageCapped / 100));
   }
   

@@ -118,7 +118,11 @@ export default function YappSettings() {
         <div className="flex items-center justify-between">
           <span className="text-sm text-leather-dark">Calculated Yapp:</span>
           <span className="font-medium text-leather-primary">
-            {formatValue(state.calculated.yapp, state.units)}
+            {(() => {
+              const value = formatValue(state.calculated.yapp, state.units);
+              console.log(`Rounded yapp to nearest 1/16": ${value}`);
+              return value;
+            })()}
           </span>
         </div>
       </div>
