@@ -93,20 +93,28 @@ export function calculateValues(state: any) {
   // Get the basic measurements
   const { bibleWidth, textBlockHeight, spineThickness } = state.measurements;
   const { yappPercentage, foldoverPercentage, hingeAllowance, hingeAllowanceValue, fudgeFactor, numberOfRibs } = state.settings;
+  const { units } = state;
   
   // Calculate yapp (based on spine thickness and percentage)
   // Ensure yapp is not larger than spine thickness
-  const yappPercentageCapped = Math.min(yappPercentage, 100);
+  const maxYappFromWidth = (bibleWidth / 2) / spineThickness * 100;
+  const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
   const yapp = (spineThickness * (yappPercentageCapped / 100));
   
   // Calculate foldover (based on yapp and percentage)
   const foldover = yapp * (foldoverPercentage / 100);
   
-  // Use specified hinge allowance value if enabled
-  const hingeAllowanceTotal = hingeAllowance ? hingeAllowanceValue : 0;
+  // Use specified hinge allowance value if enabled - convert to current units if necessary
+  let hingeAllowanceTotal = 0;
+  if (hingeAllowance) {
+    hingeAllowanceTotal = units === 'inches' ? 
+      hingeAllowanceValue : 
+      hingeAllowanceValue * INCH_TO_MM;
+  }
   
-  // Calculate fudge factor if checked
-  const fudgeFactorValue = fudgeFactor ? (FUDGE_FACTOR * 2) : 0;
+  // Calculate fudge factor if checked (1/8" on each side for 1/4" total)
+  const fudgeFactorValue = fudgeFactor ? 
+    (units === 'inches' ? FUDGE_FACTOR * 2 : FUDGE_FACTOR * 2 * INCH_TO_MM) : 0;
   
   // Calculate cover dimensions
   const coverWidth = bibleWidth + (2 * (yapp + foldover)) + hingeAllowanceTotal + fudgeFactorValue;

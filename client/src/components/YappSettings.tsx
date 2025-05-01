@@ -1,11 +1,23 @@
 import { useCalculator } from "@/hooks/useCalculator";
 import { formatValue } from "@/lib/utils/calculator";
+import { useEffect, useState } from "react";
 
 export default function YappSettings() {
   const { state, updateSetting } = useCalculator();
+  // Maximum yapp percentage (spine thickness can only be used once)
+  const [maxYappPercentage, setMaxYappPercentage] = useState(100);
+  
+  // Calculate the maximum reasonable yapp percentage
+  useEffect(() => {
+    // You don't want yapp to be larger than 50% of bible width
+    const maxYappFromWidth = (state.measurements.bibleWidth / 2) / state.measurements.spineThickness * 100;
+    setMaxYappPercentage(Math.min(100, Math.floor(maxYappFromWidth)));
+  }, [state.measurements.bibleWidth, state.measurements.spineThickness]);
   
   const handlePresetClick = (value: number) => {
-    updateSetting('yappPercentage', value);
+    // Ensure preset doesn't exceed max
+    const capped = Math.min(value, maxYappPercentage);
+    updateSetting('yappPercentage', capped);
   };
   
   return (
@@ -28,7 +40,7 @@ export default function YappSettings() {
           id="yappPercentage" 
           name="yappPercentage" 
           min="0" 
-          max="100" 
+          max={maxYappPercentage} 
           step="1" 
           value={state.settings.yappPercentage} 
           onChange={(e) => updateSetting('yappPercentage', parseInt(e.target.value))}
@@ -41,22 +53,25 @@ export default function YappSettings() {
               state.settings.yappPercentage === 25 ? 'bg-leather-secondary' : 'bg-leather-light'
             }`}
             onClick={() => handlePresetClick(25)}
+            disabled={maxYappPercentage < 25}
           >
             ¼
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
               state.settings.yappPercentage === 37.5 ? 'bg-leather-secondary' : 'bg-leather-light'
-            }`}
+            } ${maxYappPercentage < 37.5 ? 'opacity-50 cursor-not-allowed' : ''}`}
             onClick={() => handlePresetClick(37.5)}
+            disabled={maxYappPercentage < 37.5}
           >
             ⅜
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
               state.settings.yappPercentage === 50 ? 'bg-leather-secondary' : 'bg-leather-light'
-            }`}
+            } ${maxYappPercentage < 50 ? 'opacity-50 cursor-not-allowed' : ''}`}
             onClick={() => handlePresetClick(50)}
+            disabled={maxYappPercentage < 50}
           >
             ½
           </button>
