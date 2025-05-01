@@ -121,17 +121,20 @@ export function calculateValues(state: any) {
   
   // Calculate cover dimensions
   // Need to adjust dimensions based on binding standards
-  const coverWidthAdjustment = units === 'inches' ? -0.03125 : -0.03125 * INCH_TO_MM; // Reduce by 1/32"
-  const coverHeightAdjustment = units === 'inches' ? -0.03125 : -0.03125 * INCH_TO_MM; // Reduce by 1/32"
+  // Cover width and height are 5/16" (0.3125) under
+  const coverWidthAdjustment = units === 'inches' ? 0.3125 : 0.3125 * INCH_TO_MM; // Add 5/16"
+  const coverHeightAdjustment = units === 'inches' ? 0.3125 : 0.3125 * INCH_TO_MM; // Add 5/16"
   
   const coverWidth = bibleWidth + (2 * (yapp + foldover)) + hingeAllowanceTotal + fudgeFactorValue + coverWidthAdjustment;
   const coverHeight = textBlockHeight + (2 * (yapp + foldover)) + fudgeFactorValue + coverHeightAdjustment;
   
   // Calculate liner dimensions
-  // Liner width needs to be reduced by 1/16" (0.0625)
-  const linerWidthAdjustment = units === 'inches' ? -0.0625 : -0.0625 * INCH_TO_MM; // Reduce by 1/16"
+  // Liner width is 1/16" (0.0625) short and height is 1/32" (0.03125) short
+  const linerWidthAdjustment = units === 'inches' ? 0.0625 : 0.0625 * INCH_TO_MM; // Add 1/16"
+  const linerHeightAdjustment = units === 'inches' ? 0.03125 : 0.03125 * INCH_TO_MM; // Add 1/32"
+  
   const linerWidth = coverWidth - (2 * foldover) + linerWidthAdjustment;
-  const linerHeight = coverHeight - (2 * foldover); // Liner height is correct
+  const linerHeight = coverHeight - (2 * foldover) + linerHeightAdjustment;
   
   // Calculate hub spacing if ribs > 0
   let hubStart = 0;
