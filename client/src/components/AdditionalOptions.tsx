@@ -7,14 +7,14 @@ export default function AdditionalOptions() {
 
   // Hinge allowance values from 1/32" to 1/4" in 1/32" increments
   const hingeAllowanceOptions = [
-    { value: 0.03125, label: "1/32″" },
-    { value: 0.0625, label: "1/16″" },
-    { value: 0.09375, label: "3/32″" },
-    { value: 0.125, label: "1/8″" },
-    { value: 0.15625, label: "5/32″" },
-    { value: 0.1875, label: "3/16″" },
-    { value: 0.21875, label: "7/32″" },
-    { value: 0.25, label: "1/4″" }
+    { value: 0.03125, labelInch: "1/32″", labelMm: "0.79mm" },
+    { value: 0.0625, labelInch: "1/16″", labelMm: "1.59mm" },
+    { value: 0.09375, labelInch: "3/32″", labelMm: "2.38mm" },
+    { value: 0.125, labelInch: "1/8″", labelMm: "3.18mm" },
+    { value: 0.15625, labelInch: "5/32″", labelMm: "3.97mm" },
+    { value: 0.1875, labelInch: "3/16″", labelMm: "4.76mm" },
+    { value: 0.21875, labelInch: "7/32″", labelMm: "5.56mm" },
+    { value: 0.25, labelInch: "1/4″", labelMm: "6.35mm" }
   ];
   
   const handleHingeAllowanceChange = (value: string) => {
@@ -61,8 +61,11 @@ export default function AdditionalOptions() {
                   </SelectTrigger>
                   <SelectContent>
                     {hingeAllowanceOptions.map(option => (
-                      <SelectItem key={option.label} value={option.value.toString()}>
-                        {option.label}
+                      <SelectItem 
+                        key={option.value.toString()} 
+                        value={option.value.toString()}
+                      >
+                        {state.units === 'inches' ? option.labelInch : option.labelMm}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -93,7 +96,11 @@ export default function AdditionalOptions() {
           />
           <label htmlFor="fudgeFactor" className="ml-2 block text-sm text-leather-dark">
             Add Fudge Factor
-            <span className="text-xs text-gray-500 ml-1">(adds 1/8" to each side for all measurements)</span>
+            <span className="text-xs text-gray-500 ml-1">
+              {state.units === 'inches' 
+                ? '(adds 1/8" to each side for all measurements)' 
+                : '(adds 3.2mm to each side for all measurements)'}
+            </span>
           </label>
         </div>
       </div>

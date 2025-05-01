@@ -56,7 +56,7 @@ export default function YappSettings() {
             onClick={() => handlePresetClick(25)}
             disabled={maxYappPercentage < 25}
           >
-            ¼
+            {state.units === 'inches' ? '¼' : '6.35mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
@@ -65,7 +65,7 @@ export default function YappSettings() {
             onClick={() => handlePresetClick(37.5)}
             disabled={maxYappPercentage < 37.5}
           >
-            ⅜
+            {state.units === 'inches' ? '⅜' : '9.53mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
@@ -74,7 +74,7 @@ export default function YappSettings() {
             onClick={() => handlePresetClick(50)}
             disabled={maxYappPercentage < 50}
           >
-            ½
+            {state.units === 'inches' ? '½' : '12.7mm'}
           </button>
         </div>
       </div>
