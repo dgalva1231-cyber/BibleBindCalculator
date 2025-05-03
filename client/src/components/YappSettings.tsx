@@ -16,10 +16,17 @@ export default function YappSettings() {
   
   // Handle preset buttons for fixed yapp amounts
   const handleFixedPresetClick = (inchValue: number) => {
-    // Calculate the precise value in current units with full floating-point precision
-    const value = state.units === 'millimeters' 
-      ? inchValue * INCH_TO_MM 
-      : inchValue;
+    // Use exact millimeter values with three decimal places for consistent calculations
+    let value: number;
+    
+    if (state.units === 'millimeters') {
+      if (inchValue === 0.25) value = 6.350;      // Exact 1/4" in mm
+      else if (inchValue === 0.375) value = 9.525; // Exact 3/8" in mm 
+      else if (inchValue === 0.5) value = 12.700;  // Exact 1/2" in mm
+      else value = inchValue * INCH_TO_MM;  // Fallback for any other values
+    } else {
+      value = inchValue; // For inches, use the exact decimal
+    }
     
     // First disable percentage mode, then set the exact value
     updateSetting('useFixedYapp', true);
@@ -44,10 +51,17 @@ export default function YappSettings() {
   const isFixedPresetActive = (inchValue: number) => {
     if (!state.settings.useFixedYapp) return false;
     
-    // Get the expected value in current units
-    const expectedValue = state.units === 'millimeters'
-      ? inchValue * INCH_TO_MM
-      : inchValue;
+    // Get the expected value in current units with exact conversion
+    let expectedValue: number;
+    
+    if (state.units === 'millimeters') {
+      if (inchValue === 0.25) expectedValue = 6.350;      // Exact 1/4" in mm
+      else if (inchValue === 0.375) expectedValue = 9.525; // Exact 3/8" in mm 
+      else if (inchValue === 0.5) expectedValue = 12.700;  // Exact 1/2" in mm
+      else expectedValue = inchValue * INCH_TO_MM;  // Fallback for any other values
+    } else {
+      expectedValue = inchValue; // For inches, use the exact decimal
+    }
     
     // Allow for small rounding differences (0.01 for inches, 0.1 for mm)
     const tolerance = state.units === 'millimeters' ? 0.1 : 0.01;
@@ -91,7 +105,7 @@ export default function YappSettings() {
             onClick={() => handleFixedPresetClick(0.25)}
             disabled={maxYappPercentage < 25}
           >
-            {state.units === 'inches' ? '¼"' : `${(0.25 * INCH_TO_MM).toFixed(1)}mm`}
+            {state.units === 'inches' ? '¼"' : '6.4mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
@@ -100,7 +114,7 @@ export default function YappSettings() {
             onClick={() => handleFixedPresetClick(0.375)}
             disabled={maxYappPercentage < 37.5}
           >
-            {state.units === 'inches' ? '⅜"' : `${(0.375 * INCH_TO_MM).toFixed(1)}mm`}
+            {state.units === 'inches' ? '⅜"' : '9.5mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
@@ -109,7 +123,7 @@ export default function YappSettings() {
             onClick={() => handleFixedPresetClick(0.5)}
             disabled={maxYappPercentage < 50}
           >
-            {state.units === 'inches' ? '½"' : `${(0.5 * INCH_TO_MM).toFixed(1)}mm`}
+            {state.units === 'inches' ? '½"' : '12.7mm'}
           </button>
         </div>
       </div>

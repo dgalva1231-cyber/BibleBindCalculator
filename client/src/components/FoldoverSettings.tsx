@@ -6,10 +6,17 @@ export default function FoldoverSettings() {
   
   // Handle preset buttons for fixed foldover amounts
   const handleFixedPresetClick = (inchValue: number) => {
-    // Calculate the precise value in current units with full floating-point precision
-    const value = state.units === 'millimeters' 
-      ? inchValue * INCH_TO_MM
-      : inchValue;
+    // Use exact millimeter values with three decimal places for consistent calculations
+    let value: number;
+    
+    if (state.units === 'millimeters') {
+      if (inchValue === 0.25) value = 6.350;      // Exact 1/4" in mm
+      else if (inchValue === 0.375) value = 9.525; // Exact 3/8" in mm 
+      else if (inchValue === 0.5) value = 12.700;  // Exact 1/2" in mm
+      else value = inchValue * INCH_TO_MM;  // Fallback for any other values
+    } else {
+      value = inchValue; // For inches, use the exact decimal
+    }
     
     // First disable percentage mode, then set the exact value
     updateSetting('useFixedFoldover', true);
