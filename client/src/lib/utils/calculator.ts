@@ -1,7 +1,8 @@
 // Constants
 export const INCH_TO_MM = 25.4;
 export const MM_TO_INCH = 1 / INCH_TO_MM;
-export const FUDGE_FACTOR = 0.125; // 1/8" per side (1/4" total)
+export const FUDGE_FACTOR_INCH = 0.25; // 1/4" total (1/8" per side)
+export const FUDGE_FACTOR_MM = 6.35; // Exact conversion of 1/4" in mm
 
 // Round to nearest 1/32" for consistent fractional inch calculations
 export function roundTo32nd(value: number): number {
@@ -172,24 +173,21 @@ export function calculateValues(state: any) {
   let coverWidth = bibleWidth + totalOverhang;
   let coverHeight = textBlockHeight + totalOverhang;
   
-  // Apply hinge allowance if enabled (adds 1/4" total - 1/8" to each side)
+  // Apply hinge allowance if enabled (adds the selected amount to the width)
   if (hingeAllowance) {
     // Use the hingeAllowanceValue (which is the total amount)
-    if (units === 'inches') {
-      coverWidth += hingeAllowanceValue;
-    } else {
-      coverWidth += hingeAllowanceValue * INCH_TO_MM;
-    }
+    // For millimeters, the value is already stored as the exact mm value
+    coverWidth += hingeAllowanceValue;
   }
   
   // Apply fudge factor if enabled (adds 1/4" total - 1/8" to each side)
   if (fudgeFactor) {
     if (units === 'inches') {
-      coverWidth += 0.25; // 1/4 inch total
-      coverHeight += 0.25; // 1/4 inch total
+      coverWidth += FUDGE_FACTOR_INCH;
+      coverHeight += FUDGE_FACTOR_INCH;
     } else {
-      coverWidth += 0.25 * INCH_TO_MM; // Convert to mm
-      coverHeight += 0.25 * INCH_TO_MM; // Convert to mm
+      coverWidth += FUDGE_FACTOR_MM; // Exact mm value
+      coverHeight += FUDGE_FACTOR_MM; // Exact mm value
     }
   }
   
@@ -211,9 +209,9 @@ export function calculateValues(state: any) {
     
     // Add fudge factor if enabled
     if (fudgeFactor) {
-      linerWidth += 0.25; // 1/4 inch total
-      linerHeight += 0.25; // 1/4 inch total
-      console.log(`Adding fudge factor (0.25) to liner dimensions: width=${linerWidth}, height=${linerHeight}`);
+      linerWidth += FUDGE_FACTOR_INCH;
+      linerHeight += FUDGE_FACTOR_INCH;
+      console.log(`Adding fudge factor (${FUDGE_FACTOR_INCH}) to liner dimensions: width=${linerWidth}, height=${linerHeight}`);
     }
     
     console.log(`Using direct liner calculation: bibleWidth (${bibleWidth}) + 2 × yapp (${2 * yapp})${hingeAllowance ? ' + hinge allowance' : ''}${fudgeFactor ? ' + fudge factor' : ''} = ${linerWidth}`);
@@ -224,13 +222,14 @@ export function calculateValues(state: any) {
     
     // Add hinge allowance to liner width
     if (hingeAllowance) {
-      linerWidth += hingeAllowanceValue * INCH_TO_MM;
+      // For millimeters, the value is already stored as the exact mm value
+      linerWidth += hingeAllowanceValue;
     }
     
     // Add fudge factor if enabled
     if (fudgeFactor) {
-      linerWidth += 0.25 * INCH_TO_MM;
-      linerHeight += 0.25 * INCH_TO_MM;
+      linerWidth += FUDGE_FACTOR_MM;
+      linerHeight += FUDGE_FACTOR_MM;
     }
   }
   
@@ -239,8 +238,9 @@ export function calculateValues(state: any) {
   let hubInterval = 0;
   
   if (numberOfRibs > 0) {
-    // Define top and bottom margins (1/4" each or 0.25" total)
-    const topBottomMargin = units === 'inches' ? 0.25 : 0.25 * INCH_TO_MM;
+    // Define top and bottom margins (1/4" total - 1/8" on each end)
+    const topBottomMargin = units === 'inches' ? FUDGE_FACTOR_INCH : FUDGE_FACTOR_MM;
+    const startMargin = units === 'inches' ? FUDGE_FACTOR_INCH/2 : FUDGE_FACTOR_MM/2; // 1/8" from top
     
     // Calculate usable spine height (formula 6)
     const usableSpineHeight = textBlockHeight - topBottomMargin;
@@ -254,7 +254,7 @@ export function calculateValues(state: any) {
     } else {
       hubInterval = usableSpineHeight / (parseInt(numberOfRibs.toString()) - 1);
       // Start position is the top margin
-      hubStart = units === 'inches' ? 0.125 : 0.125 * INCH_TO_MM; // 1/8" from top
+      hubStart = startMargin;
     }
   }
   
