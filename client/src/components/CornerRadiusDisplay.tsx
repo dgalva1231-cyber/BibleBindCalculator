@@ -40,7 +40,9 @@ export default function CornerRadiusDisplay() {
           <p>Corner radius calculation is based on the foldover size:</p>
           <p>• Cover radius = (Foldover × 1.5) + 2.5mm</p>
           <p>• Liner radius = (Foldover × 1.2) + 1.25mm</p>
-          <p className="mt-1">Always use the recommended tool size for best results.</p>
+          <p className="mt-1">Tool selection uses the following rounding rules:</p>
+          <p>• If between two tool sizes, round UP for cover, DOWN for liner</p>
+          <p>• Otherwise, use the closest available tool size</p>
         </div>
       </div>
     </div>

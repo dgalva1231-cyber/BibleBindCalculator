@@ -5,25 +5,31 @@ export const FUDGE_FACTOR_INCH = 0.25; // 1/4" total (1/8" per side)
 export const FUDGE_FACTOR_MM = 6.35; // Exact conversion of 1/4" in mm
 
 // Available corner radius tool sizes in mm
-export const CORNER_RADIUS_TOOLS = [6, 10, 15, 20, 25, 30, 35, 40];
+export const CORNER_RADIUS_TOOLS = [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22.5, 25, 30, 35, 40, 45];
 
 // Function to find the nearest corner radius tool size
-export function findNearestCornerTool(radiusValue: number, preferLarger = false): number {
-  // Find the two closest tool sizes
-  let closest = CORNER_RADIUS_TOOLS.reduce((prev, curr) => 
-    Math.abs(curr - radiusValue) < Math.abs(prev - radiusValue) ? curr : prev
-  );
-
-  // If we need to prefer the larger size and we found a smaller one
-  if (preferLarger && closest < radiusValue) {
-    // Find the next size up
-    const largerSizes = CORNER_RADIUS_TOOLS.filter(size => size > radiusValue);
-    if (largerSizes.length > 0) {
-      closest = Math.min(...largerSizes);
+export function findNearestCornerTool(radiusValue: number, isCover = true): number {
+  // Sort tools by their distance from the target value
+  const sortedByDistance = [...CORNER_RADIUS_TOOLS].map(size => ({
+    size,
+    distance: Math.abs(size - radiusValue)
+  })).sort((a, b) => a.distance - b.distance);
+  
+  // If the first two have equal distance (exactly between), we're at midpoint between two sizes
+  if (sortedByDistance.length >= 2 && 
+      Math.abs(sortedByDistance[0].distance - sortedByDistance[1].distance) < 0.001) {
+    // Round up for cover, down for liner
+    if (isCover) {
+      // Return the larger of the two equal-distance options
+      return Math.max(sortedByDistance[0].size, sortedByDistance[1].size);
+    } else {
+      // Return the smaller of the two equal-distance options for liner
+      return Math.min(sortedByDistance[0].size, sortedByDistance[1].size);
     }
   }
-
-  return closest;
+  
+  // Otherwise, return the closest size
+  return sortedByDistance[0].size;
 }
 
 // Calculate corner radius based on foldover
@@ -32,9 +38,11 @@ export function calculateCornerRadius(foldoverMm: number) {
   const coverRadiusRaw = foldoverMm * 1.5 + 2.5;
   const linerRadiusRaw = foldoverMm * 1.2 + 1.25;
   
-  // Find nearest tool sizes
-  const coverToolSize = findNearestCornerTool(coverRadiusRaw, true); // Prefer larger for cover
-  const linerToolSize = findNearestCornerTool(linerRadiusRaw); // Use closest for liner
+  // Find nearest tool sizes with specific rounding rules:
+  // Round up for cover when between two values
+  const coverToolSize = findNearestCornerTool(coverRadiusRaw, true); 
+  // Round down for liner when between two values
+  const linerToolSize = findNearestCornerTool(linerRadiusRaw, false); 
   
   return {
     cover: { value: coverRadiusRaw, tool: `R${coverToolSize}` },
