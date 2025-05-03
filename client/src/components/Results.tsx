@@ -1,6 +1,7 @@
 import { useCalculator } from "@/hooks/useCalculator";
 import { formatValue } from "@/lib/utils/calculator";
 import CornerRadiusDisplay from "./CornerRadiusDisplay";
+import ExportData from "./ExportData";
 
 export default function Results() {
   const { state } = useCalculator();
@@ -69,6 +70,9 @@ export default function Results() {
       
       {/* Corner Radius Display */}
       <CornerRadiusDisplay />
+      
+      {/* Export/Download Options */}
+      <ExportData />
     </div>
   );
 }

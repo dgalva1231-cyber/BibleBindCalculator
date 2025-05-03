@@ -329,3 +329,56 @@ export function convertValue(value: number, fromUnit: string, toUnit: string): n
     return value * MM_TO_INCH;
   }
 }
+
+// Format calculated values for export/download
+export function formatExportData(state: any): string {
+  const { measurements, settings, calculated, units } = state;
+  const dateFormatted = new Date().toLocaleDateString();
+  
+  // Format data in a visually appealing way
+  return `
+╔═════════════════════════════════════════════════╗
+║           LEATHER BIND PRO - BIBLE SPECS        ║
+║           Generated on: ${dateFormatted}             ║
+╚═════════════════════════════════════════════════╝
+
+█▓▒░ BIBLE MEASUREMENTS ░▒▓█
+• Bible Width: ${formatValue(measurements.bibleWidth, units)}
+• Text Block Height: ${formatValue(measurements.textBlockHeight, units)}
+• Spine Thickness: ${formatValue(measurements.spineThickness, units)}
+
+█▓▒░ SETTINGS ░▒▓█
+• Yapp: ${settings.useFixedYapp 
+  ? `Fixed at ${formatValue(settings.fixedYappValue, units)}` 
+  : `${settings.yappPercentage}% of spine (${formatValue(calculated.yapp, units)})`}
+• Foldover: ${settings.useFixedFoldover 
+  ? `Fixed at ${formatValue(settings.fixedFoldoverValue, units)}` 
+  : `${settings.foldoverPercentage}% of yapp (${formatValue(calculated.foldover, units)})`}
+• Hinge Allowance: ${settings.hingeAllowance 
+  ? formatValue(settings.hingeAllowanceValue, units) 
+  : 'None'}
+• Fudge Factor: ${settings.fudgeFactor 
+  ? units === 'inches' ? '1/4" (1/8" per side)' : '6.35mm (3.175mm per side)' 
+  : 'None'}
+• Number of Ribs: ${settings.numberOfRibs}
+
+█▓▒░ CALCULATED DIMENSIONS ░▒▓█
+• Cover Width: ${formatValue(calculated.cover.width, units)}
+• Cover Height: ${formatValue(calculated.cover.height, units)}
+• Liner Width: ${formatValue(calculated.liner.width, units)}
+• Liner Height: ${formatValue(calculated.liner.height, units)}
+
+█▓▒░ CORNER SOCKET RADIUS ░▒▓█
+• Cover Corner Tool: ${calculated.cornerRadius.cover.tool} (${calculated.cornerRadius.cover.value.toFixed(1)}mm)
+• Liner Corner Tool: ${calculated.cornerRadius.liner.tool} (${calculated.cornerRadius.liner.value.toFixed(1)}mm)
+
+█▓▒░ RAISED HUB SPACING ░▒▓█
+• Starting Position: ${formatValue(calculated.hubSpacing.start, units)}
+• Interval Between Ribs: ${formatValue(calculated.hubSpacing.interval, units)}
+
+───────────────────────────────────────────────────
+Created with LeatherBind Pro
+Bible Rebinding Calculator
+───────────────────────────────────────────────────
+`;
+}
