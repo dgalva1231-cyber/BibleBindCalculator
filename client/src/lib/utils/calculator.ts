@@ -203,11 +203,35 @@ export function calculateValues(state: any) {
     linerWidth = bibleWidth + (2 * yapp);
     linerHeight = textBlockHeight + (2 * yapp);
     
-    console.log(`Using direct liner calculation: bibleWidth (${bibleWidth}) + 2 × yapp (${2 * yapp}) = ${linerWidth}`);
+    // Add hinge allowance to liner width too
+    if (hingeAllowance) {
+      linerWidth += hingeAllowanceValue;
+      console.log(`Adding hinge allowance (${hingeAllowanceValue}) to liner width: ${linerWidth}`);
+    }
+    
+    // Add fudge factor if enabled
+    if (fudgeFactor) {
+      linerWidth += 0.25; // 1/4 inch total
+      linerHeight += 0.25; // 1/4 inch total
+      console.log(`Adding fudge factor (0.25) to liner dimensions: width=${linerWidth}, height=${linerHeight}`);
+    }
+    
+    console.log(`Using direct liner calculation: bibleWidth (${bibleWidth}) + 2 × yapp (${2 * yapp})${hingeAllowance ? ' + hinge allowance' : ''}${fudgeFactor ? ' + fudge factor' : ''} = ${linerWidth}`);
   } else {
-    // For mm, we can use the standard formula
-    linerWidth = coverWidth - (2 * foldover);
-    linerHeight = coverHeight - (2 * foldover);
+    // For mm, we use the direct calculation method too for consistency
+    linerWidth = bibleWidth + (2 * yapp);
+    linerHeight = textBlockHeight + (2 * yapp);
+    
+    // Add hinge allowance to liner width
+    if (hingeAllowance) {
+      linerWidth += hingeAllowanceValue * INCH_TO_MM;
+    }
+    
+    // Add fudge factor if enabled
+    if (fudgeFactor) {
+      linerWidth += 0.25 * INCH_TO_MM;
+      linerHeight += 0.25 * INCH_TO_MM;
+    }
   }
   
   // 6. Calculate rib (hub) spacing on spine
