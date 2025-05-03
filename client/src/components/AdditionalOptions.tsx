@@ -7,19 +7,29 @@ export default function AdditionalOptions() {
 
   // Hinge allowance values from 1/32" to 1/4" in 1/32" increments with precise conversion
   const hingeAllowanceOptions = [
-    { value: 0.03125, labelInch: "1/32″", labelMm: `${(0.03125 * 25.4).toFixed(1)}mm` },
-    { value: 0.0625, labelInch: "1/16″", labelMm: `${(0.0625 * 25.4).toFixed(1)}mm` },
-    { value: 0.09375, labelInch: "3/32″", labelMm: `${(0.09375 * 25.4).toFixed(1)}mm` },
-    { value: 0.125, labelInch: "1/8″", labelMm: `${(0.125 * 25.4).toFixed(1)}mm` },
-    { value: 0.15625, labelInch: "5/32″", labelMm: `${(0.15625 * 25.4).toFixed(1)}mm` },
-    { value: 0.1875, labelInch: "3/16″", labelMm: `${(0.1875 * 25.4).toFixed(1)}mm` },
-    { value: 0.21875, labelInch: "7/32″", labelMm: `${(0.21875 * 25.4).toFixed(1)}mm` },
-    { value: 0.25, labelInch: "1/4″", labelMm: `${(0.25 * 25.4).toFixed(1)}mm` }
+    { value: 0.03125, labelInch: "1/32″", labelMm: "0.8mm", exactMm: 0.79375 },
+    { value: 0.0625, labelInch: "1/16″", labelMm: "1.6mm", exactMm: 1.5875 },
+    { value: 0.09375, labelInch: "3/32″", labelMm: "2.4mm", exactMm: 2.38125 },
+    { value: 0.125, labelInch: "1/8″", labelMm: "3.2mm", exactMm: 3.175 },
+    { value: 0.15625, labelInch: "5/32″", labelMm: "4.0mm", exactMm: 3.96875 },
+    { value: 0.1875, labelInch: "3/16″", labelMm: "4.8mm", exactMm: 4.7625 },
+    { value: 0.21875, labelInch: "7/32″", labelMm: "5.6mm", exactMm: 5.55625 },
+    { value: 0.25, labelInch: "1/4″", labelMm: "6.4mm", exactMm: 6.35 }
   ];
   
   const handleHingeAllowanceChange = (value: string) => {
+    // Find the selected option
     const numericValue = parseFloat(value);
-    updateSetting('hingeAllowanceValue', numericValue);
+    const selectedOption = hingeAllowanceOptions.find(option => option.value === numericValue);
+    
+    // If in millimeter mode, use the exact millimeter value instead of converting from inches
+    if (state.units === 'millimeters' && selectedOption) {
+      updateSetting('hingeAllowanceValue', selectedOption.exactMm);
+    } else {
+      // For inches or fallback, use the value as is
+      updateSetting('hingeAllowanceValue', numericValue);
+    }
+    
     // Also enable hinge allowance if it's not already enabled
     if (!state.settings.hingeAllowance) {
       updateSetting('hingeAllowance', true);
@@ -95,7 +105,7 @@ export default function AdditionalOptions() {
             <span className="text-xs text-gray-500 ml-1">
               {state.units === 'inches' 
                 ? '(adds 1/8" to each side for all measurements)' 
-                : `(adds ${(0.125 * 25.4).toFixed(1)}mm to each side for all measurements)`}
+                : '(adds 3.2mm to each side for all measurements)'}
             </span>
           </label>
         </div>
