@@ -68,9 +68,7 @@ export default function Results() {
       </div>
       
       {/* Corner Radius Display */}
-      <div className="mt-6">
-        <CornerRadiusDisplay />
-      </div>
+      <CornerRadiusDisplay />
     </div>
   );
 }
