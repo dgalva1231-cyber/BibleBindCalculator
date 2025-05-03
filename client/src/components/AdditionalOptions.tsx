@@ -7,14 +7,14 @@ export default function AdditionalOptions() {
 
   // Hinge allowance values from 1/32" to 1/4" in 1/32" increments with precise conversion
   const hingeAllowanceOptions = [
-    { value: 0.03125, labelInch: "1/32″ (0.03125\")", labelMm: "0.794mm", exactMm: 0.79375 },
-    { value: 0.0625, labelInch: "1/16″ (0.0625\")", labelMm: "1.588mm", exactMm: 1.5875 },
-    { value: 0.09375, labelInch: "3/32″ (0.09375\")", labelMm: "2.381mm", exactMm: 2.38125 },
-    { value: 0.125, labelInch: "1/8″ (0.125\")", labelMm: "3.175mm", exactMm: 3.175 },
-    { value: 0.15625, labelInch: "5/32″ (0.15625\")", labelMm: "3.969mm", exactMm: 3.96875 },
-    { value: 0.1875, labelInch: "3/16″ (0.1875\")", labelMm: "4.763mm", exactMm: 4.7625 },
-    { value: 0.21875, labelInch: "7/32″ (0.21875\")", labelMm: "5.556mm", exactMm: 5.55625 },
-    { value: 0.25, labelInch: "1/4″ (0.25\")", labelMm: "6.35mm", exactMm: 6.35 }
+    { value: 0.03125, labelInch: "1/32″", labelMm: "0.794mm", exactMm: 0.79375 },
+    { value: 0.0625, labelInch: "1/16″", labelMm: "1.588mm", exactMm: 1.5875 },
+    { value: 0.09375, labelInch: "3/32″", labelMm: "2.381mm", exactMm: 2.38125 },
+    { value: 0.125, labelInch: "1/8″", labelMm: "3.175mm", exactMm: 3.175 },
+    { value: 0.15625, labelInch: "5/32″", labelMm: "3.969mm", exactMm: 3.96875 },
+    { value: 0.1875, labelInch: "3/16″", labelMm: "4.763mm", exactMm: 4.7625 },
+    { value: 0.21875, labelInch: "7/32″", labelMm: "5.556mm", exactMm: 5.55625 },
+    { value: 0.25, labelInch: "1/4″", labelMm: "6.35mm", exactMm: 6.35 }
   ];
   
   // Helper function to get the closest option based on the current value
@@ -119,7 +119,7 @@ export default function AdditionalOptions() {
             Add Fudge Factor
             <span className="text-xs text-gray-500 ml-1">
               {state.units === 'inches' 
-                ? '(adds 1/8" (0.125") to each side for all measurements)' 
+                ? '(adds 1/8" to each side for all measurements)' 
                 : '(adds 3.175mm to each side for all measurements)'}
             </span>
           </label>
