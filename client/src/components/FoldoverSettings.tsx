@@ -92,7 +92,7 @@ export default function FoldoverSettings() {
             }`}
             onClick={() => handleFixedPresetClick(0.25)}
           >
-            {state.units === 'inches' ? '¼"' : '6.4mm'}
+            {state.units === 'inches' ? '¼"' : '6.35mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
@@ -100,7 +100,7 @@ export default function FoldoverSettings() {
             }`}
             onClick={() => handleFixedPresetClick(0.375)}
           >
-            {state.units === 'inches' ? '⅜"' : '9.5mm'}
+            {state.units === 'inches' ? '⅜"' : '9.525mm'}
           </button>
           <button 
             className={`hover:bg-leather-secondary text-leather-dark py-1 px-3 rounded text-sm font-medium ${
