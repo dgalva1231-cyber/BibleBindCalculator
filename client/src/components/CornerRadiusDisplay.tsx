@@ -47,6 +47,7 @@ export default function CornerRadiusDisplay() {
         <p className="mt-1">Tool selection uses the following rounding rules:</p>
         <p>• If between two tool sizes, round UP for cover, DOWN for liner</p>
         <p>• Otherwise, use the closest available tool size</p>
+        <p className="mt-1">Tool sizes based on standard corner radius socket tools: <a href="https://a.co/d/iEHQvrv" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Corner Socket Tools Set</a></p>
       </div>
     </div>
   );
