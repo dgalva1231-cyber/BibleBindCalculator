@@ -27,6 +27,10 @@ export interface CalculatorState {
     cover: { width: number; height: number };
     liner: { width: number; height: number };
     hubSpacing: { start: number; interval: number };
+    cornerRadius: { 
+      cover: { value: number; tool: string };
+      liner: { value: number; tool: string };
+    };
   };
 }
 
@@ -68,7 +72,11 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
       foldover: 0,
       cover: { width: 0, height: 0 },
       liner: { width: 0, height: 0 },
-      hubSpacing: { start: 0, interval: 0 }
+      hubSpacing: { start: 0, interval: 0 },
+      cornerRadius: {
+        cover: { value: 0, tool: 'R0' },
+        liner: { value: 0, tool: 'R0' }
+      }
     }
   });
 

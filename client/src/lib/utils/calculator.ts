@@ -4,6 +4,44 @@ export const MM_TO_INCH = 1 / INCH_TO_MM;
 export const FUDGE_FACTOR_INCH = 0.25; // 1/4" total (1/8" per side)
 export const FUDGE_FACTOR_MM = 6.35; // Exact conversion of 1/4" in mm
 
+// Available corner radius tool sizes in mm
+export const CORNER_RADIUS_TOOLS = [6, 10, 15, 20, 25, 30, 35, 40];
+
+// Function to find the nearest corner radius tool size
+export function findNearestCornerTool(radiusValue: number, preferLarger = false): number {
+  // Find the two closest tool sizes
+  let closest = CORNER_RADIUS_TOOLS.reduce((prev, curr) => 
+    Math.abs(curr - radiusValue) < Math.abs(prev - radiusValue) ? curr : prev
+  );
+
+  // If we need to prefer the larger size and we found a smaller one
+  if (preferLarger && closest < radiusValue) {
+    // Find the next size up
+    const largerSizes = CORNER_RADIUS_TOOLS.filter(size => size > radiusValue);
+    if (largerSizes.length > 0) {
+      closest = Math.min(...largerSizes);
+    }
+  }
+
+  return closest;
+}
+
+// Calculate corner radius based on foldover
+export function calculateCornerRadius(foldoverMm: number) {
+  // Calculate raw radius values using the formulas
+  const coverRadiusRaw = foldoverMm * 1.5 + 2.5;
+  const linerRadiusRaw = foldoverMm * 1.2 + 1.25;
+  
+  // Find nearest tool sizes
+  const coverToolSize = findNearestCornerTool(coverRadiusRaw, true); // Prefer larger for cover
+  const linerToolSize = findNearestCornerTool(linerRadiusRaw); // Use closest for liner
+  
+  return {
+    cover: { value: coverRadiusRaw, tool: `R${coverToolSize}` },
+    liner: { value: linerRadiusRaw, tool: `R${linerToolSize}` }
+  };
+}
+
 // Round to nearest 1/32" for consistent fractional inch calculations
 export function roundTo32nd(value: number): number {
   const wholePart = Math.floor(value);
@@ -258,12 +296,18 @@ export function calculateValues(state: any) {
     }
   }
   
+  // Calculate corner radius based on foldover
+  // First convert foldover to mm if in inches
+  const foldoverInMm = units === 'inches' ? foldover * INCH_TO_MM : foldover;
+  const cornerRadius = calculateCornerRadius(foldoverInMm);
+
   return {
     yapp,
     foldover,
     cover: { width: coverWidth, height: coverHeight },
     liner: { width: linerWidth, height: linerHeight },
-    hubSpacing: { start: hubStart, interval: hubInterval }
+    hubSpacing: { start: hubStart, interval: hubInterval },
+    cornerRadius
   };
 }
 
