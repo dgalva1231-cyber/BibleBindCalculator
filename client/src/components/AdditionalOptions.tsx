@@ -17,6 +17,21 @@ export default function AdditionalOptions() {
     { value: 0.25, labelInch: "1/4″ (0.25\")", labelMm: "6.35mm", exactMm: 6.35 }
   ];
   
+  // Helper function to get the closest option based on the current value
+  const getClosestOptionValue = () => {
+    if (state.units === 'inches') {
+      // For inches, find exact match
+      return state.settings.hingeAllowanceValue.toString();
+    } else {
+      // For millimeters, find the closest exactMm value
+      const current = state.settings.hingeAllowanceValue;
+      const closestOption = hingeAllowanceOptions.reduce((prev, curr) => {
+        return Math.abs(curr.exactMm - current) < Math.abs(prev.exactMm - current) ? curr : prev;
+      });
+      return closestOption.value.toString();
+    }
+  };
+  
   const handleHingeAllowanceChange = (value: string) => {
     // Find the selected option
     const numericValue = parseFloat(value);
@@ -62,7 +77,7 @@ export default function AdditionalOptions() {
               <div className="flex items-center space-x-2">
                 <label className="text-sm text-leather-dark">Amount:</label>
                 <Select 
-                  value={state.settings.hingeAllowanceValue.toString()}
+                  value={getClosestOptionValue()}
                   onValueChange={handleHingeAllowanceChange}
                   disabled={!state.settings.hingeAllowance}
                 >
