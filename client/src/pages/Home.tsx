@@ -16,6 +16,7 @@ export default function Home() {
         <YappSettings />
         <FoldoverSettings />
         <AdditionalOptions />
+        <RaisedHubs />
         <Results />
       </div>
     </div>
