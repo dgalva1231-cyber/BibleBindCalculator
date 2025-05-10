@@ -55,13 +55,13 @@
   --ring: 240 4.9% 83.9%;
   --radius: 0.5rem;
   
-  /* Dark mode leather theme colors */
-  --leather-dark: 25 70% 12%;
-  --leather-primary: 25 80% 25%;
-  --leather-secondary: 34 40% 40%;
-  --leather-light: 39 30% 25%;
-  --leather-accent: 41 60% 38%;
-  --leather-cream: 43 30% 12%;
+  /* Dark mode leather theme colors - adjusted for better contrast */
+  --leather-dark: 30 80% 85%;
+  --leather-primary: 25 90% 60%;
+  --leather-secondary: 34 60% 65%;
+  --leather-light: 39 30% 30%;
+  --leather-accent: 41 80% 60%;
+  --leather-cream: 43 15% 15%;
 }
 
 @layer base {
@@ -79,11 +79,11 @@
   }
   
   input[type="range"]::-webkit-slider-thumb {
-    @apply w-[22px] h-[22px] rounded-full bg-leather-primary cursor-pointer border-2 border-white appearance-none;
+    @apply w-[22px] h-[22px] rounded-full bg-leather-primary cursor-pointer border-2 border-white dark:border-gray-800 appearance-none;
   }
 
   input[type="range"]::-moz-range-thumb {
-    @apply w-[22px] h-[22px] rounded-full bg-leather-primary cursor-pointer border-2 border-white;
+    @apply w-[22px] h-[22px] rounded-full bg-leather-primary cursor-pointer border-2 border-white dark:border-gray-800;
   }
   
   /* Fix Firefox number input */
@@ -96,6 +96,23 @@
   input[type="number"]::-webkit-outer-spin-button { 
     -webkit-appearance: none;
     margin: 0;
+  }
+  
+  /* Dark mode input styling */
+  .dark input[type="text"],
+  .dark input[type="number"],
+  .dark select {
+    @apply bg-gray-800 border-gray-700 text-white;
+  }
+  
+  /* Dark mode section styling */
+  .dark .bg-white {
+    @apply bg-gray-800;
+  }
+  
+  /* Transition for smooth theme switching */
+  input, select, button, div {
+    @apply transition-colors duration-200;
   }
 }
 
