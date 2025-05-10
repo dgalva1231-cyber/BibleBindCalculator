@@ -8,7 +8,7 @@ import Results from "@/components/Results";
 
 export default function Home() {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-leather-light dark:border-gray-700">
+    <div className="bg-white dark:bg-[#2A2A2A] rounded-xl shadow-lg overflow-hidden border border-leather-light dark:border-[#3D3D3D]">
       <UnitToggle />
       
       <div className="p-5">

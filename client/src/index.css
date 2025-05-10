@@ -34,34 +34,35 @@
 }
 
 .dark {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --popover: 240 10% 3.9%;
-  --popover-foreground: 0 0% 98%;
-  --card: 240 10% 3.9%;
-  --card-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --primary: 207 90% 54%;
-  --primary-foreground: 211 100% 99%;
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
+  /* Base shadcn UI variables */
+  --background: 0 0% 11%; /* #1C1C1C */
+  --foreground: 43 58% 90%; /* #F3EED9 */
+  --muted: 0 0% 16%; /* #2A2A2A */
+  --muted-foreground: 36 22% 64%; /* #BBA88A */
+  --popover: 0 0% 11%; /* #1C1C1C */
+  --popover-foreground: 43 58% 90%; /* #F3EED9 */
+  --card: 0 0% 16%; /* #2A2A2A */
+  --card-foreground: 43 58% 90%; /* #F3EED9 */
+  --border: 0 0% 24%; /* #3D3D3D */
+  --input: 0 0% 16%; /* #2A2A2A */
+  --primary: 29 39% 39%; /* #8B5E3C - Chestnut Brown */
+  --primary-foreground: 43 58% 90%; /* #F3EED9 */
+  --secondary: 42 48% 59%; /* #D1A85D - Old Gold */
+  --secondary-foreground: 0 0% 11%; /* #1C1C1C */
+  --accent: 42 48% 59%; /* #D1A85D - Old Gold */
+  --accent-foreground: 0 0% 11%; /* #1C1C1C */
   --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-  --ring: 240 4.9% 83.9%;
+  --destructive-foreground: 43 58% 90%; /* #F3EED9 */
+  --ring: 42 48% 59%; /* #D1A85D */
   --radius: 0.5rem;
   
-  /* Dark mode leather theme colors - adjusted for better contrast */
-  --leather-dark: 30 80% 85%;
-  --leather-primary: 25 90% 60%;
-  --leather-secondary: 34 60% 65%;
-  --leather-light: 39 30% 30%;
-  --leather-accent: 41 80% 60%;
-  --leather-cream: 43 15% 15%;
+  /* Dark mode leather theme colors - custom rebinding palette */
+  --leather-dark: 43 58% 90%; /* #F3EED9 - Cream White */
+  --leather-primary: 29 39% 39%; /* #8B5E3C - Chestnut Brown */
+  --leather-secondary: 36 22% 64%; /* #BBA88A - Parchment */
+  --leather-light: 0 0% 24%; /* #3D3D3D - Soft outline */
+  --leather-accent: 42 48% 59%; /* #D1A85D - Old Gold */
+  --leather-cream: 0 0% 11%; /* #1C1C1C - Charcoal Black */
 }
 
 @layer base {
@@ -102,12 +103,26 @@
   .dark input[type="text"],
   .dark input[type="number"],
   .dark select {
-    @apply bg-gray-800 border-gray-700 text-white;
+    @apply bg-[#1C1C1C] border-[#3D3D3D] text-[#F3EED9];
   }
   
   /* Dark mode section styling */
   .dark .bg-white {
-    @apply bg-gray-800;
+    @apply bg-[#2A2A2A];
+  }
+  
+  /* Slider thumb enhanced for dark mode */
+  .dark input[type="range"]::-webkit-slider-thumb {
+    @apply bg-[#D1A85D] border-[#1C1C1C] shadow-md;
+  }
+  
+  .dark input[type="range"]::-moz-range-thumb {
+    @apply bg-[#D1A85D] border-[#1C1C1C] shadow-md;
+  }
+  
+  /* Slider track dark mode */
+  .dark input[type="range"] {
+    @apply bg-[#3D3D3D];
   }
   
   /* Transition for smooth theme switching */

@@ -14,7 +14,7 @@ import Footer from "@/components/Footer";
 
 function Router() {
   return (
-    <div className="bg-leather-cream font-sans min-h-screen dark:bg-[#1a1a1a] dark:text-white transition-colors duration-200">
+    <div className="bg-leather-cream font-sans min-h-screen dark:bg-[#1C1C1C] dark:text-[#F3EED9] transition-colors duration-200">
       <div className="container mx-auto px-4 py-8 max-w-3xl">
         <Header />
         <Switch>
