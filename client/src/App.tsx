@@ -8,12 +8,13 @@ import Home from "@/pages/Home";
 import About from "@/pages/About";
 import RebindingChecklist from "@/pages/RebindingChecklist";
 import { CalculatorProvider } from "@/contexts/CalculatorContext";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 function Router() {
   return (
-    <div className="bg-leather-cream font-sans min-h-screen">
+    <div className="bg-leather-cream font-sans min-h-screen dark:bg-[#121212] dark:text-white">
       <div className="container mx-auto px-4 py-8 max-w-3xl">
         <Header />
         <Switch>
@@ -31,12 +32,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <CalculatorProvider>
-          <Toaster />
-          <Router />
-        </CalculatorProvider>
-      </TooltipProvider>
+      <ThemeProvider defaultTheme="light">
+        <TooltipProvider>
+          <CalculatorProvider>
+            <Toaster />
+            <Router />
+          </CalculatorProvider>
+        </TooltipProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

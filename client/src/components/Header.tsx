@@ -1,11 +1,15 @@
 import { Link, useLocation } from "wouter";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Header() {
   const [location] = useLocation();
 
   return (
     <header className="mb-8">
-      <div className="text-center">
+      <div className="text-center relative">
+        <div className="absolute right-0 top-0">
+          <ThemeToggle />
+        </div>
         <h1 className="text-3xl md:text-4xl font-serif font-bold text-leather-dark">
           <span className="text-leather-primary">LeatherBind</span> Pro
         </h1>

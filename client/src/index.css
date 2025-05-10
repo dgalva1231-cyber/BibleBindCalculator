@@ -54,6 +54,14 @@
   --destructive-foreground: 0 0% 98%;
   --ring: 240 4.9% 83.9%;
   --radius: 0.5rem;
+  
+  /* Dark mode leather theme colors */
+  --leather-dark: 25 70% 12%;
+  --leather-primary: 25 80% 25%;
+  --leather-secondary: 34 40% 40%;
+  --leather-light: 39 30% 25%;
+  --leather-accent: 41 60% 38%;
+  --leather-cream: 43 30% 12%;
 }
 
 @layer base {
