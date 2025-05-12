@@ -148,9 +148,18 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
     try {
       const calculatedValues = calculateValues(state);
       
+      // Explicitly preserve all calculated properties including alignment
       setState(prevState => ({
         ...prevState,
-        calculated: calculatedValues
+        calculated: {
+          yapp: calculatedValues.yapp,
+          foldover: calculatedValues.foldover,
+          cover: calculatedValues.cover,
+          liner: calculatedValues.liner,
+          hubSpacing: calculatedValues.hubSpacing,
+          cornerRadius: calculatedValues.cornerRadius,
+          alignment: calculatedValues.alignment
+        }
       }));
     } catch (error) {
       console.error('Error calculating values:', error);

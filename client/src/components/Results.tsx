@@ -1,5 +1,6 @@
 import { useCalculator } from "@/hooks/useCalculator";
 import { formatValue } from "@/lib/utils/calculator";
+import AlignmentGuide from "./AlignmentGuide";
 import CornerRadiusDisplay from "./CornerRadiusDisplay";
 import ExportData from "./ExportData";
 
@@ -68,8 +69,15 @@ export default function Results() {
         </div>
       </div>
       
-      {/* Corner Radius Display */}
-      <CornerRadiusDisplay />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+        {/* Corner Radius Display */}
+        <CornerRadiusDisplay />
+        
+        {/* Alignment Guide */}
+        <div className="bg-white text-leather-dark rounded-md">
+          <AlignmentGuide />
+        </div>
+      </div>
       
       {/* Export/Download Options */}
       <ExportData />

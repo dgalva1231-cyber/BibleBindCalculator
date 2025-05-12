@@ -309,13 +309,28 @@ export function calculateValues(state: any) {
   const foldoverInMm = units === 'inches' ? foldover * INCH_TO_MM : foldover;
   const cornerRadius = calculateCornerRadius(foldoverInMm);
 
+  // 7. Calculate alignment values
+  // Center Line = Total Cover Width ÷ 2
+  const centerLine = coverWidth / 2;
+  
+  // Spine Start = Center Line - (Spine Thickness ÷ 2)
+  const spineStart = centerLine - (spineThickness / 2);
+  
+  // Spine End = Center Line + (Spine Thickness ÷ 2)
+  const spineEnd = centerLine + (spineThickness / 2);
+
   return {
     yapp,
     foldover,
     cover: { width: coverWidth, height: coverHeight },
     liner: { width: linerWidth, height: linerHeight },
     hubSpacing: { start: hubStart, interval: hubInterval },
-    cornerRadius
+    cornerRadius,
+    alignment: {
+      centerLine,
+      spineStart,
+      spineEnd
+    }
   };
 }
 
@@ -375,6 +390,11 @@ export function formatExportData(state: any): string {
 █▓▒░ RAISED HUB SPACING ░▒▓█
 • Starting Position: ${formatValue(calculated.hubSpacing.start, units)}
 • Interval Between Ribs: ${formatValue(calculated.hubSpacing.interval, units)}
+
+█▓▒░ ALIGNMENT GUIDE ░▒▓█
+• Center Line: ${formatValue(calculated.alignment.centerLine, units)}
+• Spine Starts At: ${formatValue(calculated.alignment.spineStart, units)}
+• Spine Ends At: ${formatValue(calculated.alignment.spineEnd, units)}
 
 ───────────────────────────────────────────────────
 Created with LeatherBind Pro
