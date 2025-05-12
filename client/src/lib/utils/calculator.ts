@@ -309,15 +309,16 @@ export function calculateValues(state: any) {
   const foldoverInMm = units === 'inches' ? foldover * INCH_TO_MM : foldover;
   const cornerRadius = calculateCornerRadius(foldoverInMm);
 
-  // 7. Calculate alignment values
-  // Center Line = Total Cover Width ÷ 2
-  const centerLine = coverWidth / 2;
+  // 7. Calculate alignment values for both cover and liner
+  // Cover alignment
+  const coverCenterLine = coverWidth / 2;
+  const coverSpineStart = coverCenterLine - (spineThickness / 2);
+  const coverSpineEnd = coverCenterLine + (spineThickness / 2);
   
-  // Spine Start = Center Line - (Spine Thickness ÷ 2)
-  const spineStart = centerLine - (spineThickness / 2);
-  
-  // Spine End = Center Line + (Spine Thickness ÷ 2)
-  const spineEnd = centerLine + (spineThickness / 2);
+  // Liner alignment
+  const linerCenterLine = linerWidth / 2;
+  const linerSpineStart = linerCenterLine - (spineThickness / 2);
+  const linerSpineEnd = linerCenterLine + (spineThickness / 2);
 
   return {
     yapp,
@@ -327,9 +328,16 @@ export function calculateValues(state: any) {
     hubSpacing: { start: hubStart, interval: hubInterval },
     cornerRadius,
     alignment: {
-      centerLine,
-      spineStart,
-      spineEnd
+      cover: {
+        centerLine: coverCenterLine,
+        spineStart: coverSpineStart, 
+        spineEnd: coverSpineEnd
+      },
+      liner: {
+        centerLine: linerCenterLine,
+        spineStart: linerSpineStart,
+        spineEnd: linerSpineEnd
+      }
     }
   };
 }
@@ -391,10 +399,15 @@ export function formatExportData(state: any): string {
 • Starting Position: ${formatValue(calculated.hubSpacing.start, units)}
 • Interval Between Ribs: ${formatValue(calculated.hubSpacing.interval, units)}
 
-█▓▒░ ALIGNMENT GUIDE ░▒▓█
-• Center Line: ${formatValue(calculated.alignment.centerLine, units)}
-• Spine Starts At: ${formatValue(calculated.alignment.spineStart, units)}
-• Spine Ends At: ${formatValue(calculated.alignment.spineEnd, units)}
+█▓▒░ COVER ALIGNMENT GUIDE ░▒▓█
+• Center Line: ${formatValue(calculated.alignment.cover.centerLine, units)}
+• Spine Starts At: ${formatValue(calculated.alignment.cover.spineStart, units)}
+• Spine Ends At: ${formatValue(calculated.alignment.cover.spineEnd, units)}
+
+█▓▒░ LINER ALIGNMENT GUIDE ░▒▓█
+• Center Line: ${formatValue(calculated.alignment.liner.centerLine, units)}
+• Spine Starts At: ${formatValue(calculated.alignment.liner.spineStart, units)}
+• Spine Ends At: ${formatValue(calculated.alignment.liner.spineEnd, units)}
 
 ───────────────────────────────────────────────────
 Created with LeatherBind Pro

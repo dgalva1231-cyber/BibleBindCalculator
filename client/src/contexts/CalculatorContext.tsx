@@ -32,9 +32,16 @@ export interface CalculatorState {
       liner: { value: number; tool: string };
     };
     alignment: {
-      centerLine: number;
-      spineStart: number;
-      spineEnd: number;
+      cover: {
+        centerLine: number;
+        spineStart: number;
+        spineEnd: number;
+      };
+      liner: {
+        centerLine: number;
+        spineStart: number;
+        spineEnd: number;
+      };
     };
   };
 }
@@ -83,9 +90,16 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
         liner: { value: 0, tool: 'R0' }
       },
       alignment: {
-        centerLine: 0,
-        spineStart: 0,
-        spineEnd: 0
+        cover: {
+          centerLine: 0,
+          spineStart: 0,
+          spineEnd: 0
+        },
+        liner: {
+          centerLine: 0,
+          spineStart: 0,
+          spineEnd: 0
+        }
       }
     }
   });
