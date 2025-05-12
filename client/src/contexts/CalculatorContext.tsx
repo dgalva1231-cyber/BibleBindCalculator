@@ -31,6 +31,11 @@ export interface CalculatorState {
       cover: { value: number; tool: string };
       liner: { value: number; tool: string };
     };
+    alignment: {
+      centerLine: number;
+      spineStart: number;
+      spineEnd: number;
+    };
   };
 }
 
@@ -76,6 +81,11 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
       cornerRadius: {
         cover: { value: 0, tool: 'R0' },
         liner: { value: 0, tool: 'R0' }
+      },
+      alignment: {
+        centerLine: 0,
+        spineStart: 0,
+        spineEnd: 0
       }
     }
   });
