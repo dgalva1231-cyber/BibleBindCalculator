@@ -28,8 +28,13 @@ export const calculatorSchema = z.object({
   }),
   settings: z.object({
     yappPercentage: z.number().min(0).max(100),
+    useFixedYapp: z.boolean().default(false),
+    fixedYappValue: z.number().min(0).optional(),
     foldoverPercentage: z.number().min(0).max(100),
+    useFixedFoldover: z.boolean().default(false),
+    fixedFoldoverValue: z.number().min(0).optional(),
     hingeAllowance: z.boolean(),
+    hingeAllowanceValue: z.number().min(0).default(0),
     fudgeFactor: z.boolean(),
     numberOfRibs: z.number().int().min(0)
   })

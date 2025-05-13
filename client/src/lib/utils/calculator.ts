@@ -154,192 +154,239 @@ export function formatValue(value: number, units: string, useForCalculation = fa
 
 // Calculate all values
 export function calculateValues(state: any) {
-  // Get the basic measurements
-  const { bibleWidth, textBlockHeight, spineThickness } = state.measurements;
-  const { 
-    yappPercentage, 
-    foldoverPercentage, 
-    useFixedFoldover,
-    fixedFoldoverValue,
-    hingeAllowance, 
-    hingeAllowanceValue, 
-    fudgeFactor, 
-    numberOfRibs 
-  } = state.settings;
-  const { units } = state;
-  
-  // 1. Calculate yapp
-  let yapp;
-  if (state.settings.useFixedYapp) {
-    // Use the fixed yapp value (already in current units)
-    yapp = state.settings.fixedYappValue;
-  } else {
-    // Calculate yapp based on percentage (formula 1)
-    // Ensure yapp is not larger than spine thickness
-    const maxYappFromWidth = (bibleWidth / 2) / spineThickness * 100;
-    const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
+  try {
+    // Get the basic measurements with default values to prevent null/undefined
+    const { 
+      bibleWidth = 0, 
+      textBlockHeight = 0, 
+      spineThickness = 0 
+    } = state.measurements || {};
     
-    // Calculate yapp using percentage (formula 1)
-    const rawYapp = spineThickness * (yappPercentageCapped / 100);
-    console.log(`EXACT CALCULATION CHECK - spine: ${spineThickness}, yapp%: ${yappPercentageCapped}, raw result: ${rawYapp}`);
+    const { 
+      yappPercentage = 25, 
+      foldoverPercentage = 50, 
+      useFixedYapp = false,
+      fixedYappValue = 0,
+      useFixedFoldover = false,
+      fixedFoldoverValue = 0,
+      hingeAllowance = false, 
+      hingeAllowanceValue = 0, 
+      fudgeFactor = false, 
+      numberOfRibs = 0 
+    } = state.settings || {};
     
-    // Round yapp to nearest 1/32" if using inches
-    if (units === 'inches') {
-      yapp = roundTo32nd(rawYapp);
-      console.log(`Yapp rounded to nearest 1/32": ${yapp} (from ${rawYapp})`);
+    const units = state.units || 'inches';
+    
+    // 1. Calculate yapp
+    let yapp;
+    if (useFixedYapp) {
+      // Use the fixed yapp value (already in current units)
+      yapp = fixedYappValue || 0;
     } else {
-      yapp = rawYapp;
-    }
-  }
-  
-  // 2. Calculate foldover
-  let foldover;
-  if (useFixedFoldover) {
-    // Use the fixed foldover value (already in current units)
-    foldover = fixedFoldoverValue;
-  } else {
-    // Calculate based on yapp and percentage (formula 2)
-    const rawFoldover = yapp * (foldoverPercentage / 100);
-    console.log(`EXACT CALCULATION CHECK - yapp: ${yapp}, percentage: ${foldoverPercentage}, result: ${rawFoldover}`);
-    
-    // Round foldover to nearest 1/32" if using inches
-    if (units === 'inches') {
-      foldover = roundTo32nd(rawFoldover);
-      console.log(`Foldover rounded to nearest 1/32": ${foldover} (from ${rawFoldover})`);
-    } else {
-      foldover = rawFoldover;
-    }
-  }
-  
-  // 3. Calculate cover dimensions (formula 3)
-  // Start with basic dimensions
-  // Calculate with highest precision before any rounding
-  const totalOverhang = 2 * (yapp + foldover);
-  console.log(`Cover calculation - width: ${bibleWidth} + (2 × (${yapp} + ${foldover})) = ${bibleWidth} + ${totalOverhang} = ${bibleWidth + totalOverhang}`);
-  let coverWidth = bibleWidth + totalOverhang;
-  let coverHeight = textBlockHeight + totalOverhang;
-  
-  // Apply hinge allowance if enabled (adds the selected amount to the width)
-  if (hingeAllowance) {
-    // Use the hingeAllowanceValue (which is the total amount)
-    // For millimeters, the value is already stored as the exact mm value
-    coverWidth += hingeAllowanceValue;
-  }
-  
-  // Apply fudge factor if enabled (adds 1/4" total - 1/8" to each side)
-  if (fudgeFactor) {
-    if (units === 'inches') {
-      coverWidth += FUDGE_FACTOR_INCH;
-      coverHeight += FUDGE_FACTOR_INCH;
-    } else {
-      coverWidth += FUDGE_FACTOR_MM; // Exact mm value
-      coverHeight += FUDGE_FACTOR_MM; // Exact mm value
-    }
-  }
-  
-  // 4. Calculate liner dimensions (formula 4)
-  // For inches, we want liner width to be exactly bibleWidth + 2*yapp
-  // This ensures the liner width fraction is 26/32 (from 2 × 13/32) instead of 27/32
-  let linerWidth, linerHeight;
-  
-  if (units === 'inches') {
-    // Direct calculation to avoid fraction discrepancy
-    linerWidth = bibleWidth + (2 * yapp);
-    linerHeight = textBlockHeight + (2 * yapp);
-    
-    // Add hinge allowance to liner width too
-    if (hingeAllowance) {
-      linerWidth += hingeAllowanceValue;
-      console.log(`Adding hinge allowance (${hingeAllowanceValue}) to liner width: ${linerWidth}`);
-    }
-    
-    // Add fudge factor if enabled
-    if (fudgeFactor) {
-      linerWidth += FUDGE_FACTOR_INCH;
-      linerHeight += FUDGE_FACTOR_INCH;
-      console.log(`Adding fudge factor (${FUDGE_FACTOR_INCH}) to liner dimensions: width=${linerWidth}, height=${linerHeight}`);
-    }
-    
-    console.log(`Using direct liner calculation: bibleWidth (${bibleWidth}) + 2 × yapp (${2 * yapp})${hingeAllowance ? ' + hinge allowance' : ''}${fudgeFactor ? ' + fudge factor' : ''} = ${linerWidth}`);
-  } else {
-    // For mm, we use the direct calculation method too for consistency
-    linerWidth = bibleWidth + (2 * yapp);
-    linerHeight = textBlockHeight + (2 * yapp);
-    
-    // Add hinge allowance to liner width
-    if (hingeAllowance) {
-      // For millimeters, the value is already stored as the exact mm value
-      linerWidth += hingeAllowanceValue;
-    }
-    
-    // Add fudge factor if enabled
-    if (fudgeFactor) {
-      linerWidth += FUDGE_FACTOR_MM;
-      linerHeight += FUDGE_FACTOR_MM;
-    }
-  }
-  
-  // 6. Calculate rib (hub) spacing on spine
-  let hubStart = 0;
-  let hubInterval = 0;
-  
-  if (numberOfRibs > 0) {
-    // Define top and bottom margins (1/4" total - 1/8" on each end)
-    const topBottomMargin = units === 'inches' ? FUDGE_FACTOR_INCH : FUDGE_FACTOR_MM;
-    const startMargin = units === 'inches' ? FUDGE_FACTOR_INCH/2 : FUDGE_FACTOR_MM/2; // 1/8" from top
-    
-    // Calculate usable spine height (formula 6)
-    const usableSpineHeight = textBlockHeight - topBottomMargin;
-    
-    // Calculate spacing between ribs
-    // Formula: usableSpineHeight / (numberOfRibs - 1)
-    // If only 1 rib, place it in the center
-    if (numberOfRibs === 1) {
-      hubInterval = 0;
-      hubStart = textBlockHeight / 2;
-    } else {
-      hubInterval = usableSpineHeight / (parseInt(numberOfRibs.toString()) - 1);
-      // Start position is the top margin
-      hubStart = startMargin;
-    }
-  }
-  
-  // Calculate corner radius based on foldover
-  // First convert foldover to mm if in inches
-  const foldoverInMm = units === 'inches' ? foldover * INCH_TO_MM : foldover;
-  const cornerRadius = calculateCornerRadius(foldoverInMm);
-
-  // 7. Calculate alignment values for both cover and liner
-  // Cover alignment
-  const coverCenterLine = coverWidth / 2;
-  const coverSpineStart = coverCenterLine - (spineThickness / 2);
-  const coverSpineEnd = coverCenterLine + (spineThickness / 2);
-  
-  // Liner alignment
-  const linerCenterLine = linerWidth / 2;
-  const linerSpineStart = linerCenterLine - (spineThickness / 2);
-  const linerSpineEnd = linerCenterLine + (spineThickness / 2);
-
-  return {
-    yapp,
-    foldover,
-    cover: { width: coverWidth, height: coverHeight },
-    liner: { width: linerWidth, height: linerHeight },
-    hubSpacing: { start: hubStart, interval: hubInterval },
-    cornerRadius,
-    alignment: {
-      cover: {
-        centerLine: coverCenterLine,
-        spineStart: coverSpineStart, 
-        spineEnd: coverSpineEnd
-      },
-      liner: {
-        centerLine: linerCenterLine,
-        spineStart: linerSpineStart,
-        spineEnd: linerSpineEnd
+      // Calculate yapp based on percentage (formula 1)
+      // Ensure yapp is not larger than spine thickness and prevent division by zero
+      const maxYappFromWidth = spineThickness ? (bibleWidth / 2) / spineThickness * 100 : 100;
+      const yappPercentageCapped = Math.min(yappPercentage, 100, maxYappFromWidth);
+      
+      // Calculate yapp using percentage (formula 1)
+      const rawYapp = spineThickness * (yappPercentageCapped / 100);
+      console.log(`EXACT CALCULATION CHECK - spine: ${spineThickness}, yapp%: ${yappPercentageCapped}, raw result: ${rawYapp}`);
+      
+      // Round yapp to nearest 1/32" if using inches
+      if (units === 'inches') {
+        yapp = roundTo32nd(rawYapp);
+        console.log(`Yapp rounded to nearest 1/32": ${yapp} (from ${rawYapp})`);
+      } else {
+        yapp = rawYapp;
       }
     }
-  };
+    
+    // 2. Calculate foldover
+    let foldover;
+    if (useFixedFoldover) {
+      // Use the fixed foldover value (already in current units)
+      foldover = fixedFoldoverValue || 0;
+    } else {
+      // Calculate based on yapp and percentage (formula 2)
+      const rawFoldover = yapp * (foldoverPercentage / 100);
+      console.log(`EXACT CALCULATION CHECK - yapp: ${yapp}, percentage: ${foldoverPercentage}, result: ${rawFoldover}`);
+      
+      // Round foldover to nearest 1/32" if using inches
+      if (units === 'inches') {
+        foldover = roundTo32nd(rawFoldover);
+        console.log(`Foldover rounded to nearest 1/32": ${foldover} (from ${rawFoldover})`);
+      } else {
+        foldover = rawFoldover;
+      }
+    }
+    
+    // 3. Calculate cover dimensions (formula 3)
+    // Start with basic dimensions
+    // Calculate with highest precision before any rounding
+    const totalOverhang = 2 * (yapp + foldover);
+    console.log(`Cover calculation - width: ${bibleWidth} + (2 × (${yapp} + ${foldover})) = ${bibleWidth} + ${totalOverhang} = ${bibleWidth + totalOverhang}`);
+    let coverWidth = bibleWidth + totalOverhang;
+    let coverHeight = textBlockHeight + totalOverhang;
+    
+    // Apply hinge allowance if enabled (adds the selected amount to the width)
+    if (hingeAllowance) {
+      // Use the hingeAllowanceValue (which is the total amount)
+      // For millimeters, the value is already stored as the exact mm value
+      coverWidth += (hingeAllowanceValue || 0);
+    }
+    
+    // Apply fudge factor if enabled (adds 1/4" total - 1/8" to each side)
+    if (fudgeFactor) {
+      if (units === 'inches') {
+        coverWidth += FUDGE_FACTOR_INCH;
+        coverHeight += FUDGE_FACTOR_INCH;
+      } else {
+        coverWidth += FUDGE_FACTOR_MM; // Exact mm value
+        coverHeight += FUDGE_FACTOR_MM; // Exact mm value
+      }
+    }
+    
+    // 4. Calculate liner dimensions (formula 4)
+    // For inches, we want liner width to be exactly bibleWidth + 2*yapp
+    // This ensures the liner width fraction is 26/32 (from 2 × 13/32) instead of 27/32
+    let linerWidth, linerHeight;
+    
+    if (units === 'inches') {
+      // Direct calculation to avoid fraction discrepancy
+      linerWidth = bibleWidth + (2 * yapp);
+      linerHeight = textBlockHeight + (2 * yapp);
+      
+      // Add hinge allowance to liner width too
+      if (hingeAllowance) {
+        linerWidth += (hingeAllowanceValue || 0);
+        console.log(`Adding hinge allowance (${hingeAllowanceValue}) to liner width: ${linerWidth}`);
+      }
+      
+      // Add fudge factor if enabled
+      if (fudgeFactor) {
+        linerWidth += FUDGE_FACTOR_INCH;
+        linerHeight += FUDGE_FACTOR_INCH;
+        console.log(`Adding fudge factor (${FUDGE_FACTOR_INCH}) to liner dimensions: width=${linerWidth}, height=${linerHeight}`);
+      }
+      
+      console.log(`Using direct liner calculation: bibleWidth (${bibleWidth}) + 2 × yapp (${2 * yapp})${hingeAllowance ? ' + hinge allowance' : ''}${fudgeFactor ? ' + fudge factor' : ''} = ${linerWidth}`);
+    } else {
+      // For mm, we use the direct calculation method too for consistency
+      linerWidth = bibleWidth + (2 * yapp);
+      linerHeight = textBlockHeight + (2 * yapp);
+      
+      // Add hinge allowance to liner width
+      if (hingeAllowance) {
+        // For millimeters, the value is already stored as the exact mm value
+        linerWidth += (hingeAllowanceValue || 0);
+      }
+      
+      // Add fudge factor if enabled
+      if (fudgeFactor) {
+        linerWidth += FUDGE_FACTOR_MM;
+        linerHeight += FUDGE_FACTOR_MM;
+      }
+    }
+    
+    // 6. Calculate rib (hub) spacing on spine
+    let hubStart = 0;
+    let hubInterval = 0;
+    
+    if (numberOfRibs > 0) {
+      // Define top and bottom margins (1/4" total - 1/8" on each end)
+      const topBottomMargin = units === 'inches' ? FUDGE_FACTOR_INCH/2 : FUDGE_FACTOR_MM/2;
+      const startMargin = topBottomMargin; // 1/8" from top
+      
+      // Calculate usable spine height (formula 6)
+      const usableSpineHeight = textBlockHeight - (topBottomMargin * 2);
+      
+      // Calculate spacing between ribs
+      // Formula: usableSpineHeight / (numberOfRibs - 1)
+      // If only 1 rib, place it in the center
+      if (numberOfRibs === 1) {
+        hubInterval = 0;
+        hubStart = textBlockHeight / 2;
+      } else {
+        hubInterval = usableSpineHeight / (parseInt(numberOfRibs.toString()) - 1);
+        // Start position is the top margin
+        hubStart = startMargin;
+      }
+    }
+    
+    // Calculate corner radius based on foldover
+    // First convert foldover to mm if in inches
+    const foldoverInMm = units === 'inches' ? foldover * INCH_TO_MM : foldover;
+    const cornerRadius = calculateCornerRadius(foldoverInMm);
+
+    // 7. Calculate alignment values for both cover and liner
+    // Cover alignment
+    let coverCenterLine = 0, coverSpineStart = 0, coverSpineEnd = 0;
+    if (coverWidth && coverWidth > 0) {
+      coverCenterLine = coverWidth / 2;
+      coverSpineStart = coverCenterLine - (spineThickness / 2);
+      coverSpineEnd = coverCenterLine + (spineThickness / 2);
+    }
+    
+    // Liner alignment
+    let linerCenterLine = 0, linerSpineStart = 0, linerSpineEnd = 0;
+    if (linerWidth && linerWidth > 0) {
+      linerCenterLine = linerWidth / 2;
+      linerSpineStart = linerCenterLine - (spineThickness / 2);
+      linerSpineEnd = linerCenterLine + (spineThickness / 2);
+    }
+
+    // Ensure all values are numbers and not null/undefined
+    return {
+      yapp: yapp || 0,
+      foldover: foldover || 0,
+      cover: { 
+        width: coverWidth || 0, 
+        height: coverHeight || 0 
+      },
+      liner: { 
+        width: linerWidth || 0, 
+        height: linerHeight || 0 
+      },
+      hubSpacing: { 
+        start: hubStart || 0, 
+        interval: hubInterval || 0 
+      },
+      cornerRadius: cornerRadius || {
+        cover: { value: 0, tool: "R3" },
+        liner: { value: 0, tool: "R3" }
+      },
+      alignment: {
+        cover: {
+          centerLine: coverCenterLine || 0,
+          spineStart: coverSpineStart || 0, 
+          spineEnd: coverSpineEnd || 0
+        },
+        liner: {
+          centerLine: linerCenterLine || 0,
+          spineStart: linerSpineStart || 0,
+          spineEnd: linerSpineEnd || 0
+        }
+      }
+    };
+  } catch (error) {
+    console.error("Error calculating values:", error);
+    // Return default values if any calculations fail
+    return {
+      yapp: 0,
+      foldover: 0,
+      cover: { width: 0, height: 0 },
+      liner: { width: 0, height: 0 },
+      hubSpacing: { start: 0, interval: 0 },
+      cornerRadius: {
+        cover: { value: 0, tool: "R3" },
+        liner: { value: 0, tool: "R3" }
+      },
+      alignment: {
+        cover: { centerLine: 0, spineStart: 0, spineEnd: 0 },
+        liner: { centerLine: 0, spineStart: 0, spineEnd: 0 }
+      }
+    };
+  }
 }
 
 // Convert values between units
