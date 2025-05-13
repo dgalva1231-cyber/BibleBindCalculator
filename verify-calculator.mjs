@@ -452,8 +452,8 @@ async function testCalculatorCase(testCase) {
 
 // Function to compare expected vs actual results with tolerance
 function compareResults(expected, actual) {
-  // Allow small differences due to floating point precision
-  const TOLERANCE = 0.001;
+  // Allow differences due to rounding to nearest 1/32 inch
+  const TOLERANCE = 0.03125; // 1/32 inch
   
   const results = {};
   
