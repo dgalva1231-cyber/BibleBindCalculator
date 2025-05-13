@@ -56,33 +56,7 @@ export default function AlignmentGuide() {
               </div>
             </div>
             
-            {/* Visual spine position representation - Cover */}
-            <div className="mt-4 relative h-16 bg-leather-lightest/20 rounded-sm border border-leather-light/30">
-              {/* Cover width representation */}
-              <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center text-[10px] text-muted-foreground">
-                Cover Width
-              </div>
-              
-              {/* Center line */}
-              <div className="absolute top-0 left-1/2 h-full w-px bg-leather-primary/60 z-10">
-                <div className="absolute top-1 left-1/2 transform -translate-x-1/2 bg-leather-primary/80 text-[8px] px-1 rounded whitespace-nowrap">
-                  Center
-                </div>
-              </div>
-              
-              {/* Spine representation */}
-              <div 
-                className="absolute top-0 h-full bg-leather-primary/25 border-x border-leather-primary/70"
-                style={{
-                  left: `${(cover.spineStart / state.calculated.cover.width) * 100}%`, 
-                  width: `${((cover.spineEnd - cover.spineStart) / state.calculated.cover.width) * 100}%`
-                }}
-              >
-                <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-[9px] text-leather-primary whitespace-nowrap">
-                  Spine
-                </div>
-              </div>
-            </div>
+
           </TabsContent>
           
           <TabsContent value="liner">
@@ -103,33 +77,7 @@ export default function AlignmentGuide() {
               </div>
             </div>
             
-            {/* Visual spine position representation - Liner */}
-            <div className="mt-4 relative h-16 bg-leather-lightest/20 rounded-sm border border-leather-light/30">
-              {/* Liner width representation */}
-              <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center text-[10px] text-muted-foreground">
-                Liner Width
-              </div>
-              
-              {/* Center line */}
-              <div className="absolute top-0 left-1/2 h-full w-px bg-leather-primary/60 z-10">
-                <div className="absolute top-1 left-1/2 transform -translate-x-1/2 bg-leather-primary/80 text-[8px] px-1 rounded whitespace-nowrap">
-                  Center
-                </div>
-              </div>
-              
-              {/* Spine representation */}
-              <div 
-                className="absolute top-0 h-full bg-leather-primary/25 border-x border-leather-primary/70"
-                style={{
-                  left: `${(liner.spineStart / state.calculated.liner.width) * 100}%`, 
-                  width: `${((liner.spineEnd - liner.spineStart) / state.calculated.liner.width) * 100}%`
-                }}
-              >
-                <div className="absolute top-8 left-1/2 transform -translate-x-1/2 text-[9px] text-leather-primary whitespace-nowrap">
-                  Spine
-                </div>
-              </div>
-            </div>
+
           </TabsContent>
         </Tabs>
         
