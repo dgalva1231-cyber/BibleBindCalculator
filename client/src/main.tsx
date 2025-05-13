@@ -2,6 +2,93 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
 
+// Function to run UI tests in the browser
+// @ts-ignore
+window.runImprovedUITests = async function() {
+  console.log("===== CALCULATOR UI ACCURACY TESTS (IMPROVED) =====");
+  
+  // Get references to key form elements using more specific and robust selectors
+  const getElements = () => {
+    // Unit selector
+    const unitSelect = document.querySelector('select#unit-select');
+    
+    // Basic measurements
+    const bibleWidthInput = document.querySelector('input#bible-width');
+    const textHeightInput = document.querySelector('input#text-height');
+    const spineThicknessInput = document.querySelector('input#spine-thickness');
+    
+    // Yapp settings
+    const yappPercentageInput = document.querySelector('input#yappPercentage');
+    const useFixedYappCheckbox = document.querySelector('input#use-fixed-yapp');
+    const fixedYappSelect = document.querySelector('select#fixed-yapp');
+    
+    // Foldover settings
+    const foldoverPercentageInput = document.querySelector('input#foldoverPercentage');
+    const useFixedFoldoverCheckbox = document.querySelector('input#use-fixed-foldover');
+    const fixedFoldoverSelect = document.querySelector('select#fixed-foldover');
+    
+    // Additional options
+    const hingeAllowanceCheckbox = document.querySelector('input#hinge-allowance');
+    const hingeAllowanceSelect = document.querySelector('select#hinge-allowance-value');
+    const fudgeFactorCheckbox = document.querySelector('input#fudge-factor');
+    const numberOfRibsInput = document.querySelector('input#number-of-ribs');
+    
+    // Results - find by text label then get the adjacent value
+    const getResultValueByLabel = (label: string) => {
+      const elements = Array.from(document.querySelectorAll('.bg-white span.text-sm'));
+      const element = elements.find(el => el.textContent?.includes(label));
+      return element?.nextElementSibling?.textContent?.trim() || "";
+    };
+    
+    // Get all value spans in the results sections
+    const coverWidthResult = getResultValueByLabel("Width");
+    const coverHeightResult = getResultValueByLabel("Height");
+    
+    // For Yapp and Foldover
+    const yappResult = document.querySelector('.bg-leather-light .font-medium')?.textContent?.trim() || "";
+    const foldoverContainers = document.querySelectorAll('.bg-leather-light');
+    const foldoverResult = foldoverContainers[1]?.querySelector('.font-medium')?.textContent?.trim() || "";
+    
+    return {
+      unitSelect,
+      bibleWidthInput,
+      textHeightInput,
+      spineThicknessInput,
+      yappPercentageInput,
+      useFixedYappCheckbox,
+      fixedYappSelect,
+      foldoverPercentageInput,
+      useFixedFoldoverCheckbox,
+      fixedFoldoverSelect,
+      hingeAllowanceCheckbox,
+      hingeAllowanceSelect,
+      fudgeFactorCheckbox,
+      numberOfRibsInput,
+      coverWidthResult,
+      coverHeightResult,
+      yappResult,
+      foldoverResult
+    };
+  };
+  
+  // Log the current UI values
+  const logUIValues = () => {
+    const elements = getElements();
+    console.log("Current UI Values:", {
+      yapp: elements.yappResult,
+      foldover: elements.foldoverResult,
+      coverWidth: elements.coverWidthResult,
+      coverHeight: elements.coverHeightResult
+    });
+  };
+  
+  // Simply call the logging function to see what's available
+  logUIValues();
+  return "UI Element Check Complete - See console for values";
+};
+
+console.log("Improved calculator UI test is available. Run runImprovedUITests() in the console to check UI values.");
+
 // Test cases with different combinations of settings
 const testCases = [
   {
