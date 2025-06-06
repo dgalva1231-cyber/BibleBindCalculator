@@ -88,7 +88,7 @@ export default function CoverLayoutPreview() {
         });
       }
     } else if (section === "left") {
-      // When left changes, adjust right to maintain 100%
+      // When left changes, adjust right to maintain 100% (keep center fixed)
       const remaining = 100 - value - threePieceRatio.center;
       if (remaining >= 0) {
         setThreePieceRatio({
@@ -98,7 +98,7 @@ export default function CoverLayoutPreview() {
         });
       }
     } else if (section === "right") {
-      // When right changes, adjust left to maintain 100%
+      // When right changes, adjust left to maintain 100% (keep center fixed)
       const remaining = 100 - value - threePieceRatio.center;
       if (remaining >= 0) {
         setThreePieceRatio({
@@ -184,8 +184,8 @@ export default function CoverLayoutPreview() {
             </label>
             <input
               type="range"
-              min="10"
-              max="40"
+              min="5"
+              max="80"
               value={threePieceRatio.left}
               onChange={(e) => handleThreePieceChange("left", parseInt(e.target.value))}
               className="w-full"
@@ -197,8 +197,8 @@ export default function CoverLayoutPreview() {
             </label>
             <input
               type="range"
-              min="20"
-              max="60"
+              min="10"
+              max="80"
               value={threePieceRatio.center}
               onChange={(e) => handleThreePieceChange("center", parseInt(e.target.value))}
               className="w-full"
@@ -210,8 +210,8 @@ export default function CoverLayoutPreview() {
             </label>
             <input
               type="range"
-              min="10"
-              max="40"
+              min="5"
+              max="80"
               value={threePieceRatio.right}
               onChange={(e) => handleThreePieceChange("right", parseInt(e.target.value))}
               className="w-full"
