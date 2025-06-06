@@ -301,22 +301,7 @@ export default function CoverLayoutPreview() {
           </div>
         )}
         
-        {/* Hinge positioning information */}
-        <div className="border-t pt-2 mt-3">
-          <div className="text-sm font-medium text-leather-dark mb-2">Hinge Positioning:</div>
-          <div className="flex justify-between text-sm text-gray-600">
-            <span>Left Hinge (from left edge):</span>
-            <span>{formatValue(spineStartPosition, state.units)}</span>
-          </div>
-          <div className="flex justify-between text-sm text-gray-600">
-            <span>Right Hinge (from left edge):</span>
-            <span>{formatValue(spineEndPosition, state.units)}</span>
-          </div>
-          <div className="flex justify-between text-sm text-gray-600">
-            <span>Distance between hinges:</span>
-            <span>{formatValue(spineThickness, state.units)}</span>
-          </div>
-        </div>
+
       </div>
     </div>
   );
