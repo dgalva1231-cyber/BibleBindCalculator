@@ -61,19 +61,21 @@ export default function CoverLayoutPreview() {
   let spineStartPosition, spineEndPosition, spinePosition;
   
   if (layoutMode === "three-piece") {
-    // For three-piece layout, position spine at the center of the center panel
-    // The visual layout shows sections proportionally within the total cover width
+    // For three-piece layout, align spine with center panel
+    // The visual sections are positioned within effectiveCoverWidth starting at yapp+foldover
     
-    // Calculate where the center panel starts and ends within the total cover
-    const leftPanelPercentage = threePieceRatio.left / 100;
-    const centerPanelPercentage = threePieceRatio.center / 100;
+    const yappAndFoldover = state.calculated.yapp + state.calculated.foldover;
     
-    // Position spine at the center of the center panel within total cover
-    const centerPanelStartPercent = leftPanelPercentage;
-    const centerPanelCenterPercent = centerPanelStartPercent + (centerPanelPercentage / 2);
+    // Calculate where center panel starts and ends within the effective cover area
+    const leftPanelWidthInEffective = (effectiveCoverWidth * threePieceRatio.left) / 100;
+    const centerPanelWidthInEffective = (effectiveCoverWidth * threePieceRatio.center) / 100;
     
-    // Convert percentage to absolute position within total cover width
-    spinePosition = totalCoverWidth * centerPanelCenterPercent;
+    // Position spine at center of the center panel
+    // Start from yapp+foldover offset, then add left panel width, then center within center panel
+    const centerPanelStartAbsolute = yappAndFoldover + leftPanelWidthInEffective;
+    const centerPanelCenterAbsolute = centerPanelStartAbsolute + (centerPanelWidthInEffective / 2);
+    
+    spinePosition = centerPanelCenterAbsolute;
     spineStartPosition = spinePosition - (spineThickness / 2);
     spineEndPosition = spinePosition + (spineThickness / 2);
   } else {
