@@ -24,10 +24,18 @@ export default function CoverLayoutPreview() {
   // Calculate the effective cover width (excluding yapp and foldover for layout purposes)
   const effectiveCoverWidth = state.measurements.bibleWidth;
   const totalCoverWidth = state.calculated.cover.width;
-  const spinePosition = totalCoverWidth / 2; // Center of cover
   const spineThickness = state.measurements.spineThickness;
-  const spineStartPosition = spinePosition - (spineThickness / 2);
-  const spineEndPosition = spinePosition + (spineThickness / 2);
+  
+  // The spine should be centered on the bible itself, not the total cover
+  // Bible center position relative to total cover
+  const yappAndFoldover = state.calculated.yapp + state.calculated.foldover;
+  const bibleStartPosition = yappAndFoldover;
+  const bibleCenterPosition = bibleStartPosition + (effectiveCoverWidth / 2);
+  
+  // Spine positioning relative to bible center
+  const spineStartPosition = bibleCenterPosition - (spineThickness / 2);
+  const spineEndPosition = bibleCenterPosition + (spineThickness / 2);
+  const spinePosition = bibleCenterPosition;
 
   // Calculate section widths based on effective width
   const calculateSectionWidths = () => {
