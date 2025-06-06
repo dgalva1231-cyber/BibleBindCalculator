@@ -25,17 +25,6 @@ export default function CoverLayoutPreview() {
   const effectiveCoverWidth = state.measurements.bibleWidth;
   const totalCoverWidth = state.calculated.cover.width;
   const spineThickness = state.measurements.spineThickness;
-  
-  // The spine should be centered on the bible itself, not the total cover
-  // Bible center position relative to total cover
-  const yappAndFoldover = state.calculated.yapp + state.calculated.foldover;
-  const bibleStartPosition = yappAndFoldover;
-  const bibleCenterPosition = bibleStartPosition + (effectiveCoverWidth / 2);
-  
-  // Spine positioning relative to bible center
-  const spineStartPosition = bibleCenterPosition - (spineThickness / 2);
-  const spineEndPosition = bibleCenterPosition + (spineThickness / 2);
-  const spinePosition = bibleCenterPosition;
 
   // Calculate section widths based on effective width
   const calculateSectionWidths = () => {
@@ -51,9 +40,11 @@ export default function CoverLayoutPreview() {
         ]
       };
     } else {
+      // For three-piece layout, calculate sections to align with spine positioning
       const leftWidth = (effectiveCoverWidth * threePieceRatio.left) / 100;
       const centerWidth = (effectiveCoverWidth * threePieceRatio.center) / 100;
       const rightWidth = (effectiveCoverWidth * threePieceRatio.right) / 100;
+      
       return {
         sections: [
           { width: leftWidth, label: "Left", percentage: threePieceRatio.left },
@@ -63,6 +54,35 @@ export default function CoverLayoutPreview() {
       };
     }
   };
+
+  const sectionData = calculateSectionWidths();
+  
+  // Calculate spine positioning - for three-piece layout, align with center panel
+  let spineStartPosition, spineEndPosition, spinePosition;
+  
+  if (layoutMode === "three-piece") {
+    // Calculate where center panel starts and ends within the effective cover width
+    const leftSectionWidth = (effectiveCoverWidth * threePieceRatio.left) / 100;
+    const centerSectionWidth = (effectiveCoverWidth * threePieceRatio.center) / 100;
+    
+    // Position spine within the center panel area
+    const yappAndFoldover = state.calculated.yapp + state.calculated.foldover;
+    const centerPanelStart = yappAndFoldover + leftSectionWidth;
+    const centerPanelCenter = centerPanelStart + (centerSectionWidth / 2);
+    
+    spinePosition = centerPanelCenter;
+    spineStartPosition = spinePosition - (spineThickness / 2);
+    spineEndPosition = spinePosition + (spineThickness / 2);
+  } else {
+    // For single and two-piece layouts, center spine on bible
+    const yappAndFoldover = state.calculated.yapp + state.calculated.foldover;
+    const bibleStartPosition = yappAndFoldover;
+    const bibleCenterPosition = bibleStartPosition + (effectiveCoverWidth / 2);
+    
+    spinePosition = bibleCenterPosition;
+    spineStartPosition = bibleCenterPosition - (spineThickness / 2);
+    spineEndPosition = bibleCenterPosition + (spineThickness / 2);
+  }
 
   // Handle two-piece ratio changes
   const handleTwoPieceChange = (left: number) => {
@@ -136,8 +156,6 @@ export default function CoverLayoutPreview() {
       normalizeThreePieceRatio();
     }
   }, [threePieceRatio, layoutMode]);
-
-  const sectionData = calculateSectionWidths();
 
   return (
     <div className="bg-white text-leather-dark rounded-md p-4 mt-6">
