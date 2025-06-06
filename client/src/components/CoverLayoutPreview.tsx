@@ -78,6 +78,24 @@ export default function CoverLayoutPreview() {
     spinePosition = centerPanelCenterAbsolute;
     spineStartPosition = spinePosition - (spineThickness / 2);
     spineEndPosition = spinePosition + (spineThickness / 2);
+    
+    // Debug logging
+    console.log('Spine Positioning Debug:', {
+      totalCoverWidth,
+      effectiveCoverWidth,
+      yappAndFoldover,
+      threePieceRatio,
+      leftPanelWidthInEffective,
+      centerPanelWidthInEffective,
+      centerPanelStartAbsolute,
+      centerPanelCenterAbsolute,
+      spinePosition,
+      spineStartPosition,
+      spineEndPosition,
+      spineStartPercent: (spineStartPosition / totalCoverWidth) * 100,
+      spineEndPercent: (spineEndPosition / totalCoverWidth) * 100,
+      spineCenterPercent: (spinePosition / totalCoverWidth) * 100
+    });
   } else {
     // For single and two-piece layouts, center spine on bible
     const yappAndFoldover = state.calculated.yapp + state.calculated.foldover;
