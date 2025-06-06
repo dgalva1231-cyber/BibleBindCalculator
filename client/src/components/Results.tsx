@@ -2,6 +2,7 @@ import { useCalculator } from "@/hooks/useCalculator";
 import { formatValue } from "@/lib/utils/calculator";
 import AlignmentGuide from "./AlignmentGuide";
 import CornerRadiusDisplay from "./CornerRadiusDisplay";
+import CoverLayoutPreview from "./CoverLayoutPreview";
 import ExportData from "./ExportData";
 
 export default function Results() {
@@ -78,6 +79,9 @@ export default function Results() {
           <AlignmentGuide />
         </div>
       </div>
+
+      {/* Cover Layout Preview */}
+      <CoverLayoutPreview />
       
       {/* Export/Download Options */}
       <ExportData />
