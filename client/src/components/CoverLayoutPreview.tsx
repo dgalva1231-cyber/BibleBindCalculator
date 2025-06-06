@@ -62,21 +62,58 @@ export default function CoverLayoutPreview() {
     setTwoPieceRatio({ left, right });
   };
 
-  // Handle three-piece ratio changes with constraint that total = 100%
+  // Handle three-piece ratio changes with intelligent auto-adjustment
   const handleThreePieceChange = (section: keyof ThreePieceRatio, value: number) => {
-    const newRatio = { ...threePieceRatio, [section]: value };
-    
-    // Ensure total doesn't exceed 100%
-    const total = newRatio.left + newRatio.center + newRatio.right;
-    if (total <= 100) {
-      setThreePieceRatio(newRatio);
+    if (section === "center") {
+      // When center changes, adjust left and right proportionally
+      const remaining = 100 - value;
+      const currentOuter = threePieceRatio.left + threePieceRatio.right;
+      
+      if (currentOuter > 0) {
+        // Maintain the ratio between left and right
+        const leftRatio = threePieceRatio.left / currentOuter;
+        const rightRatio = threePieceRatio.right / currentOuter;
+        
+        setThreePieceRatio({
+          left: Math.round(remaining * leftRatio),
+          center: value,
+          right: Math.round(remaining * rightRatio)
+        });
+      } else {
+        // If outer panels are 0, split remaining equally
+        setThreePieceRatio({
+          left: Math.round(remaining / 2),
+          center: value,
+          right: Math.round(remaining / 2)
+        });
+      }
+    } else if (section === "left") {
+      // When left changes, adjust right to maintain 100%
+      const remaining = 100 - value - threePieceRatio.center;
+      if (remaining >= 0) {
+        setThreePieceRatio({
+          left: value,
+          center: threePieceRatio.center,
+          right: remaining
+        });
+      }
+    } else if (section === "right") {
+      // When right changes, adjust left to maintain 100%
+      const remaining = 100 - value - threePieceRatio.center;
+      if (remaining >= 0) {
+        setThreePieceRatio({
+          left: remaining,
+          center: threePieceRatio.center,
+          right: value
+        });
+      }
     }
   };
 
-  // Auto-adjust to maintain 100% total
+  // Auto-adjust to maintain 100% total (fallback for edge cases)
   const normalizeThreePieceRatio = () => {
     const total = threePieceRatio.left + threePieceRatio.center + threePieceRatio.right;
-    if (total !== 100) {
+    if (Math.abs(total - 100) > 1) { // Only adjust if significantly off
       const factor = 100 / total;
       setThreePieceRatio({
         left: Math.round(threePieceRatio.left * factor),
