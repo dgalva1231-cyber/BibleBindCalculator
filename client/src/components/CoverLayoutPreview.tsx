@@ -25,6 +25,9 @@ export default function CoverLayoutPreview() {
   const effectiveCoverWidth = state.measurements.bibleWidth;
   const totalCoverWidth = state.calculated.cover.width;
   const spinePosition = totalCoverWidth / 2; // Center of cover
+  const spineThickness = state.measurements.spineThickness;
+  const spineStartPosition = spinePosition - (spineThickness / 2);
+  const spineEndPosition = spinePosition + (spineThickness / 2);
 
   // Calculate section widths based on effective width
   const calculateSectionWidths = () => {
@@ -229,9 +232,33 @@ export default function CoverLayoutPreview() {
               ))}
             </div>
 
-            {/* Spine reference line */}
+            {/* Spine area and hinge markers */}
             <div 
-              className="absolute inset-y-0 w-0.5 bg-red-500 z-10"
+              className="absolute inset-y-0 bg-red-200 z-10 opacity-50"
+              style={{ 
+                left: `${(spineStartPosition / totalCoverWidth) * 100}%`,
+                width: `${(spineThickness / totalCoverWidth) * 100}%`
+              }}
+              title={`Spine Area: ${formatValue(spineThickness, state.units)}`}
+            />
+            
+            {/* Left hinge marker (spine start) */}
+            <div 
+              className="absolute inset-y-0 w-1 bg-red-600 z-20"
+              style={{ left: `${(spineStartPosition / totalCoverWidth) * 100}%` }}
+              title="Left Hinge"
+            />
+            
+            {/* Right hinge marker (spine end) */}
+            <div 
+              className="absolute inset-y-0 w-1 bg-red-600 z-20"
+              style={{ left: `${(spineEndPosition / totalCoverWidth) * 100}%` }}
+              title="Right Hinge"
+            />
+            
+            {/* Spine center line */}
+            <div 
+              className="absolute inset-y-0 w-0.5 bg-red-800 z-30"
               style={{ left: `${(spinePosition / totalCoverWidth) * 100}%` }}
               title="Spine Center"
             />
@@ -240,7 +267,11 @@ export default function CoverLayoutPreview() {
           {/* Labels */}
           <div className="flex justify-between items-center mt-2 text-xs text-gray-600">
             <span>Yapp + Foldover</span>
-            <span className="text-red-500 font-medium">Spine Center</span>
+            <div className="flex items-center space-x-4 text-red-600 font-medium">
+              <span>Left Hinge</span>
+              <span>Spine ({formatValue(spineThickness, state.units)})</span>
+              <span>Right Hinge</span>
+            </div>
             <span>Yapp + Foldover</span>
           </div>
         </div>
@@ -269,6 +300,23 @@ export default function CoverLayoutPreview() {
             ))}
           </div>
         )}
+        
+        {/* Hinge positioning information */}
+        <div className="border-t pt-2 mt-3">
+          <div className="text-sm font-medium text-leather-dark mb-2">Hinge Positioning:</div>
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Left Hinge (from left edge):</span>
+            <span>{formatValue(spineStartPosition, state.units)}</span>
+          </div>
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Right Hinge (from left edge):</span>
+            <span>{formatValue(spineEndPosition, state.units)}</span>
+          </div>
+          <div className="flex justify-between text-sm text-gray-600">
+            <span>Distance between hinges:</span>
+            <span>{formatValue(spineThickness, state.units)}</span>
+          </div>
+        </div>
       </div>
     </div>
   );
